@@ -302,7 +302,13 @@ const SFX = {
   hit:t => { tone(200, t, .14, 'sawtooth', .09, 60); tone(90, t + .02, .12, 'square', .06); }, buff:t => tone(500, t, .2, 'sine', .08, 1100),
   jump:t => tone(380, t, .16, 'square', .05, 820), pick:t => { tone(1200, t, .05, 'square', .05); tone(1800, t + .05, .08, 'square', .05); },
   crash:t => tone(160, t, .35, 'sawtooth', .1, 40), merge:t => [660, 880, 1320].forEach((f, i) => tone(f, t + i * .06, .14, 'triangle', .08)),
-  start:t => { tone(196, t, .25, 'sawtooth', .06, 392); tone(392, t + .25, .3, 'square', .07); }
+  start:t => { tone(196, t, .25, 'sawtooth', .06, 392); tone(392, t + .25, .3, 'square', .07); },
+  tap:t => tone(700, t, .05, 'sine', .07, 900),
+  care:t => { tone(784, t, .09, 'sine', .1); tone(1175, t + .08, .16, 'sine', .09); },
+  save:t => [659, 880, 1175].forEach((f, i) => tone(f, t + i * .07, .18, 'sine', .08)),
+  buy:t => { tone(988, t, .08, 'square', .06); tone(1319, t + .08, .2, 'square', .06); [1568, 2093, 2637].forEach((f, i) => tone(f, t + .25 + i * .06, .25, 'sine', .06)); },
+  err:t => tone(200, t, .2, 'square', .05, 140),
+  trophy:t => [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * .1, i === 6 ? .6 : .14, 'triangle', .09))
 };
 function sfx(n){ if (!state || state.game.mute) return; try { actx ??= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); SFX[n](actx.currentTime + .01); } catch(e) {} }
 const PACKS = [ {name:'普通卡包',cost:10,n:1,odds:{platinum:5,gold:15,silver:30,bronze:50}}, {name:'高級卡包',cost:50,n:3,odds:{platinum:20,gold:40,silver:40}} ];
@@ -342,7 +348,7 @@ async function save(){
 const cur = () => state.tortoises.find(t => t.id === state.activeId);
 const sortedRecs = id => [...state.records[id]].sort((a, b) => b.date.localeCompare(a.date));
 const gm = () => { const g = state.game ??= {}; g.gems ??= 30; g.rewards ??= {}; g.frames ??= ['none']; g.titles ??= []; g.aframes ??= []; g.accs ??= []; g.trophies ??= []; return g; };
-function reward(key, n, why){ const g = gm(); if (g.rewards[key] || n <= 0) return false; g.rewards[key] = 1; g.gems += n; setTimeout(() => toast(`${why}　+${n} 💎`), 300); return true; }
+function reward(key, n, why){ const g = gm(); if (g.rewards[key] || n <= 0) return false; g.rewards[key] = 1; g.gems += n; setTimeout(() => { toast(`${why}　+${n} 💎`); sfx('coin'); }, 300); return true; }
 /* 相框：畫在照片外圍的邊框，不蓋住照片 */
 const FRAMES = { none:['無框',0], wood:['森林木框',30], leaf:['青草地',50], sakura:['櫻花季',80], ocean:['海洋',100], berry:['草莓甜心',120], star:['星空夜',180], rainbow:['彩虹',250], gold:['皇家金框',350] };
 const frCls = f => f && f !== 'none' && FRAMES[f] ? ` fr fr-${f}` : '';
@@ -446,13 +452,13 @@ function saveRecord(id){
   if (!rec.weight && !rec.carapace && !rec.plastron) return toast('至少填一個數值');
   if (id) Object.assign(state.records[t.id].find(x => x.id === id), rec);
   else { state.records[t.id].push({ id:uid(), ...rec }); const xk = `xp-rec-${t.id}-${localDate()}`; if (!gm().rewards[xk]) { gm().rewards[xk] = 1; addXP(t, 15); } reward(`gem-rec-${twMonday()}`, GEM_RECORD, '本週第一筆測量紀錄'); }
-  save(); closeModal(); render(); toast('已儲存');
+  save(); closeModal(); render(); toast('已儲存'); sfx('save');
 }
 function logCare(k){
   const t = cur(), d = localDate(), log = state.care[t.id];
-  if (log.some(c => c.type === k && c.date === d)) return toast('今天已經打卡過了');
+  if (log.some(c => c.type === k && c.date === d)) { sfx('err'); return toast('今天已經打卡過了'); }
   log.push({ id:uid(), date:d, type:k }); if (log.length > 400) log.splice(0, log.length - 400);
-  toast(CARE.find(c => c[0] === k)[1] + ' 完成　+10 經驗'); addXP(t, 10); save(); render();
+  toast(CARE.find(c => c[0] === k)[1] + ' 完成　+10 經驗'); sfx('care'); addXP(t, 10); save(); render();
 }
 function openOrder(o){
   window._ord = o = o || [...morder()];
@@ -580,7 +586,7 @@ function claimPrize(c, entries, res){
   if (bonus && !g.trophies.some(x => x.code.startsWith(c.id + ':'))) {
     const code = `${c.id}:${rank}`, t = state.tortoises.find(x => x.name === e.tortoise_name);
     g.trophies.push({ code, tname:e.tortoise_name }); if (t && !t.trophy) t.trophy = code;
-    setTimeout(() => toast(`🏆 ${e.tortoise_name} 獲得獎盃：${trophyText(code)}`), 1600); save(); render();
+    setTimeout(() => { toast(`🏆 ${e.tortoise_name} 獲得獎盃：${trophyText(code)}`); sfx('trophy'); }, 1600); save(); render();
   }
   if (reward(`gem-res-${c.id}`, n, why)) { save(); if (tab === 'arena') setTimeout(render, 50); }
 }
@@ -644,11 +650,11 @@ const shopItem = (tab, k) => tab === 'frame' ? FRAMES[k] && [FRAMES[k][0], FRAME
 const EQ = { title:'title', aframe:'aframe', acc:'acc' };
 function buyItem(k){
   const g = gm(), it = shopItem(shopTab, k); if (!it) return; const [l, p, bag] = it; if (g[bag].includes(k)) return;
-  if (g.gems < p) return toast(`寶石不夠，還差 ${p - g.gems} 💎`);
-  ask(`用 ${p} 💎 買「${l}」？`, '購買', () => { g.gems -= p; g[bag].push(k); if (EQ[shopTab]) cur()[EQ[shopTab]] = k; save(); toast(`已買下「${l}」${EQ[shopTab] ? '並套用' : ''}`); render(); openShop(); }, '取消', () => openShop());
+  if (g.gems < p) { sfx('err'); return toast(`寶石不夠，還差 ${p - g.gems} 💎`); }
+  ask(`用 ${p} 💎 買「${l}」？`, '購買', () => { g.gems -= p; sfx('buy'); g[bag].push(k); if (EQ[shopTab]) cur()[EQ[shopTab]] = k; save(); toast(`已買下「${l}」${EQ[shopTab] ? '並套用' : ''}`); render(); openShop(); }, '取消', () => openShop());
 }
 function equipItem(k){
-  const f = EQ[shopTab]; if (!f) return; const t = cur(); t[f] = t[f] === k ? '' : k; save(); render(); openShop();
+  const f = EQ[shopTab]; if (!f) return; const t = cur(); t[f] = t[f] === k ? '' : k; sfx(t[f] ? 'pick' : 'unselect'); save(); render(); openShop();
 }
 function findEntry(cid, id){ return ccache[cid]?.entries?.find(e => e.id === id); }
 function openEntry(cid, id){
@@ -716,6 +722,7 @@ function viewAccount(){
     <section class="panel acc"><h2>雲端帳號</h2>${cloud}</section>
     <section class="panel acc"><h2>備份</h2><p>目前資料大小約 ${kb} KB${localOK ? '' : '（⚠ 這個瀏覽器無法本機儲存，請記得匯出備份）'}。</p>
       <div class="row"><button class="btn ghost" data-a="export">匯出備份</button><button class="btn ghost" data-a="import">匯入備份</button></div></section>
+    <section class="panel acc"><h2>音效</h2><div class="row" style="align-items:center;margin-top:0"><span style="flex:1">按鈕、打卡、購買、得獎時播放小音效</span><button class="btn ${gm().mute ? 'ghost' : ''}" data-a="mute">${gm().mute ? '🔇 已關閉' : '🔊 已開啟'}</button></div></section>
     <section class="panel acc"><h2>重置</h2><p class="hint" style="margin-top:0">清除這台裝置上的所有烏龜、紀錄和道具。</p><div class="row"><button class="btn danger" data-a="reset">清除全部資料</button></div></section>`;
 }
 async function auth(kind){
@@ -745,12 +752,12 @@ function render(){
   if (tab === 'diary') drawChart();
 }
 const ACT = {
-  switch:id => { state.activeId = id; save(); render(); }, tortoise:id => openTortoise(id), record:id => openRecord(id), 'save-record':id => saveRecord(id),
+  switch:id => { state.activeId = id; sfx('flip'); save(); render(); }, tortoise:id => openTortoise(id), record:id => openRecord(id), 'save-record':id => saveRecord(id),
   'del-record':id => ask('確定刪除這筆紀錄？', '刪除', () => { const t = cur(); state.records[t.id] = state.records[t.id].filter(r => r.id !== id); save(); closeModal(); render(); }),
-  metric:id => { metric = id; render(); }, trophy:id => { const t = cur(); t.trophy = t.trophy === id ? '' : id; save(); render(); toast(t.trophy ? '已掛上獎盃稱號' : '已取下獎盃稱號'); }, shop:() => openShop(), buy:id => buyItem(id), equip:id => equipItem(id), 'shop-tab':id => openShop(id),
+  metric:id => { metric = id; sfx('select'); render(); }, trophy:id => { const t = cur(); t.trophy = t.trophy === id ? '' : id; sfx(t.trophy ? 'pick' : 'unselect'); save(); render(); toast(t.trophy ? '已掛上獎盃稱號' : '已取下獎盃稱號'); }, shop:() => openShop(), buy:id => buyItem(id), equip:id => equipItem(id), 'shop-tab':id => { sfx('tap'); openShop(id); }, mute:() => { gm().mute = !gm().mute; save(); render(); if (!gm().mute) sfx('select'); },
   'pick-frame':id => { pendingFrame = id; document.querySelectorAll('[data-a=pick-frame]').forEach(b => b.classList.toggle('on', b.dataset.id === id)); }, order:() => openOrder(),
   'ord-mv':(id, c) => { const o = window._ord, i = +id, j = i + +c; [o[i], o[j]] = [o[j], o[i]]; openOrder(o); },
-  'ord-save':() => { state.metricOrder = [...window._ord]; metric = state.metricOrder[0]; save(); closeModal(); render(); toast('已更新順序'); }, range:id => { range = id === 'all' ? 'all' : +id; render(); }, care:id => logCare(id),
+  'ord-save':() => { sfx('save'); state.metricOrder = [...window._ord]; metric = state.metricOrder[0]; save(); closeModal(); render(); toast('已更新順序'); }, range:id => { range = id === 'all' ? 'all' : +id; sfx('select'); render(); }, care:id => logCare(id),
   swatch:id => { window._editT.theme = id; document.querySelectorAll('.swatch button').forEach(b => b.classList.toggle('on', b.dataset.id === id)); },
   'save-tortoise':() => saveTortoise(),
   'del-tortoise':id => ask('確定刪除這隻烏龜和牠的所有紀錄？', '刪除', () => { state.tortoises = state.tortoises.filter(t => t.id !== id); delete state.records[id]; delete state.care[id]; state.activeId = state.tortoises[0].id; save(); closeModal(); render(); }),
@@ -768,7 +775,7 @@ const ACT = {
   reset:() => ask('確定清除這台裝置上的全部資料？此動作無法復原。', '全部清除', () => { const o = state.owner; state = defaultState(); state.owner = o; save(); render(); toast('已重置'); })
 };
 document.addEventListener('click', e => {
-  const tb = e.target.closest('#tabs button'); if (tb) { tab = tb.dataset.tab; render(); scrollTo(0, 0); return; }
+  const tb = e.target.closest('#tabs button'); if (tb) { if (tb.dataset.tab !== tab) sfx('tap'); tab = tb.dataset.tab; render(); scrollTo(0, 0); return; }
   if (e.target.id === 'modal') return closeModal();
   const el = e.target.closest('[data-a]'); if (!el) return;
   const f = ACT[el.dataset.a]; if (f) { e.preventDefault(); f(el.dataset.id, el.dataset.c); }
