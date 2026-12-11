@@ -156,6 +156,14 @@ button,input,select{font:inherit;color:inherit}
 .fr-gold{--o1:'👑';--o2:'💎';background:linear-gradient(115deg,#b8831f,#f6e27a 20%,#fffbe0 28%,#e0b23e 36%,#9a6a12 55%,#f6e27a 75%,#b8831f) 0 0/300% 100%;animation:frShift 4s linear infinite;box-shadow:inset 0 0 0 2px #fff6,0 0 12px #e0b23e90}
 @keyframes frShift{to{background-position:300% 0}}@keyframes frGlow{50%{box-shadow:0 0 14px 2px #a78bfa}}
 @media (prefers-reduced-motion:reduce){.fr{animation:none!important}}
+.avw{position:relative;flex:none;border-radius:50%;cursor:pointer}.avw.ring{padding:5px}.avw .avatar{border-width:2px}
+.acc{position:absolute;z-index:2;font-size:30px;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 2px #0005)}.acc.top{left:50%;top:-16px;transform:translateX(-50%) rotate(-8deg)}.acc.corner{right:-8px;top:-6px;transform:rotate(12deg)}
+.ttl{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(90deg,#c0607d,#8a4fa0);box-shadow:0 1px 3px #0003;white-space:nowrap}
+.ttl.t2{background:linear-gradient(90deg,#3f8fd0,#5a5fc8)}.ttl.t3{color:#5a3d00;background:linear-gradient(115deg,#f6e27a,#fff3b0 40%,#e0b23e)}
+.en2 .ttl{margin:0 0 3px;align-self:flex-start;font-size:11px;padding:1px 8px}
+.stabs{display:flex;gap:6px;overflow-x:auto;margin:4px 0 8px}.stabs button{flex:none;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:14px;cursor:pointer}.stabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.frit.eq{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.avs{display:grid;place-items:center;height:96px;margin-bottom:6px}.avs .avatar{width:64px;height:64px;background:light-dark(#f3ece2,#2a241e)}.avs .avatar svg{width:52px;height:36px}
 .gembtn{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:800;color:var(--gold);cursor:pointer}
 .frlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
 .frit{border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center;background:transparent;cursor:pointer;font:inherit;color:inherit}
@@ -331,11 +339,22 @@ async function save(){
 }
 const cur = () => state.tortoises.find(t => t.id === state.activeId);
 const sortedRecs = id => [...state.records[id]].sort((a, b) => b.date.localeCompare(a.date));
-const gm = () => { const g = state.game ??= {}; g.gems ??= 30; g.rewards ??= {}; g.frames ??= ['none']; return g; };
+const gm = () => { const g = state.game ??= {}; g.gems ??= 30; g.rewards ??= {}; g.frames ??= ['none']; g.titles ??= []; g.aframes ??= []; g.accs ??= []; return g; };
 function reward(key, n, why){ const g = gm(); if (g.rewards[key] || n <= 0) return false; g.rewards[key] = 1; g.gems += n; setTimeout(() => toast(`${why}　+${n} 💎`), 300); return true; }
 /* 相框：畫在照片外圍的邊框，不蓋住照片 */
 const FRAMES = { none:['無框',0], wood:['森林木框',30], leaf:['青草地',50], sakura:['櫻花季',80], ocean:['海洋',100], berry:['草莓甜心',120], star:['星空夜',180], rainbow:['彩虹',250], gold:['皇家金框',350] };
 const frCls = f => f && f !== 'none' && FRAMES[f] ? ` fr fr-${f}` : '';
+/* 稱號、大頭貼框、龜龜配件（每隻龜各自套用） */
+const TITLES = { bath:['泡澡大師',40,1], sun:['曬太陽達人',40,1], eat:['乾飯龜',40,1], slow:['慢活哲學家',60,2], explore:['小小探險家',60,2], model:['龜界模特兒',80,2], cute:['萌度爆表',80,2], champ:['選美常勝軍',150,3], legend:['傳說中的龜',300,3] };
+const AFRAMES = { wood:20, leaf:30, sakura:50, ocean:60, berry:70, star:110, rainbow:150, gold:200 };
+const ACCS = { flower:['小花','🌼',30,'corner'], straw:['草帽','👒',40,'top'], cap:['棒球帽','🧢',40,'top'], bow:['蝴蝶結','🎀',50,'corner'], glasses:['墨鏡','🕶️',60,'corner'], tophat:['紳士帽','🎩',80,'top'], grad:['學士帽','🎓',80,'top'], crown:['皇冠','👑',150,'top'] };
+const ttlTag = k => TITLES[k] ? `<span class="ttl t${TITLES[k][2]}">${TITLES[k][0]}</span>` : '';
+function avatarHTML(t, extra = ''){
+  const a = ACCS[t.acc], r = AFRAMES[t.aframe] ? ` ring fr-${t.aframe}` : '';
+  return `<div class="avw${r}" ${extra}><div class="avatar">${t.avatar ? `<img src="${t.avatar}" alt="">` : turtleSVG(t.species)}</div>${a ? `<span class="acc ${a[3]}">${a[1]}</span>` : ''}</div>`;
+}
+const SHOP = { frame:'相框', title:'稱號', aframe:'大頭貼框', acc:'配件' };
+let shopTab = 'frame';
 /* 比賽獎勵：名次（每日／每週）與每票 */
 const PRIZE = { d:[30,20,10], w:[100,60,40] }, PER_VOTE = 1, GEM_ENTER = 5, GEM_VOTED = 3, GEM_RECORD = 10;
 
@@ -378,9 +397,9 @@ function viewDiary(){
   const t = cur(), recs = sortedRecs(t.id), last = recs[0] || {}, careLog = state.care[t.id], mo = morder(); metric ??= mo[0];
   return `<header class="hero">
     <div class="tsel">${state.tortoises.map(x => `<button class="chip ${x.id === t.id ? 'on' : ''}" data-a="switch" data-id="${x.id}">${esc(x.name)}</button>`).join('')}<button class="chip" data-a="tortoise" aria-label="新增烏龜">＋ 新增</button></div>
-    <div class="hrow"><div class="avatar" data-a="tortoise" data-id="${t.id}">${t.avatar ? `<img src="${t.avatar}" alt="">` : turtleSVG(t.species)}</div>
-      <div><h1>${esc(t.name)}</h1><p>${esc(t.species || '尚未設定品種')}${t.birth ? '・' + ageText(t.birth) : ''}</p></div>
-      <button class="icon" data-a="tortoise" data-id="${t.id}">設定</button></div>
+    <div class="hrow">${avatarHTML(t, `data-a="tortoise" data-id="${t.id}"`)}
+      <div style="min-width:0"><h1>${esc(t.name)}</h1><p>${esc(t.species || '尚未設定品種')}${t.birth ? '・' + ageText(t.birth) : ''}</p>${ttlTag(t.title)}</div>
+      <button class="icon" data-a="shop" style="width:auto;padding:0 10px;color:#fff">💎 ${gm().gems}</button><button class="icon" data-a="tortoise" data-id="${t.id}" style="margin-left:6px">設定</button></div>
     ${(() => { const l = lvOf(t.xp), lo = xpFloor(l), hi = xpFloor(l + 1), pc = l >= 30 ? 100 : Math.round((t.xp - lo) / (hi - lo) * 100); return `<div class="xp"><div><b>照護等級 Lv.${l}</b><span>${l >= 30 ? '已滿級' : `經驗 ${t.xp - lo}/${hi - lo}`}</span></div><div class="bar"><i style="width:${pc}%"></i></div></div>`; })()}
   </header>
   <section class="stats">${mo.map(k => stat(k, last[k])).join('')}</section>
@@ -444,6 +463,7 @@ function openTortoise(id){
     <label class="f">名字<input id="t-name" value="${esc(t.name)}" maxlength="20" placeholder="例如：西龜"></label>
     <label class="f">品種（從清單選，或直接打字）${speciesSelect(t.species)}<input id="t-sp" value="${esc(t.species)}" maxlength="20" placeholder="清單沒有的話可以自己輸入" style="margin-top:8px"></label>
     <label class="f">生日（用來算年齡，可留空）<input type="date" id="t-birth" value="${t.birth}" max="${localDate()}"></label>
+    ${id ? '<p class="hint" style="margin:0 0 10px">稱號、大頭貼框和配件可以在 💎 商店購買並套用。</p>' : ''}
     <div style="font-size:14px;color:var(--mut)">主題色</div>
     <div class="swatch">${Object.entries(THEMES).map(([k, [l, c]]) => `<button aria-label="${l}" title="${l}" class="${k === t.theme ? 'on' : ''}" style="background:${c}" data-a="swatch" data-id="${k}"></button>`).join('')}</div>
     <div class="mbtns">${id && state.tortoises.length > 1 ? `<button class="btn danger" data-a="del-tortoise" data-id="${id}">刪除</button>` : ''}<button class="btn ghost" data-a="close">取消</button><button class="btn" data-a="save-tortoise">儲存</button></div>`);
@@ -487,7 +507,7 @@ const shuffle = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) {
 /* 雲端版：Supabase 資料表 entries / votes / reports ＋ Storage bucket「contest」 */
 const cloudAPI = {
   me:() => user?.id || null,
-  async list(c){ const { data, error } = await sb.from('entries').select('id,user_id,tortoise_name,species,caption,photo_path,lv,frame').eq('contest', c); if (error) throw error;
+  async list(c){ const { data, error } = await sb.from('entries').select('id,user_id,tortoise_name,species,caption,photo_path,lv,frame,title').eq('contest', c); if (error) throw error;
     const u = x => sb.storage.from(BUCKET).getPublicUrl(x).data.publicUrl;
     return data.map(e => ({ ...e, url:u(e.photo_path), thumb:u(e.photo_path.replace(/\.jpg$/, '_t.jpg')) })); },
   async myVotes(c){ if (!user) return []; const { data, error } = await sb.from('votes').select('entry_id').eq('contest', c).eq('user_id', user.id); if (error) throw error; return data.map(v => v.entry_id); },
@@ -549,7 +569,7 @@ function entryCard(e, c, st, ended){
   return `<button class="entry${frCls(e.frame)}" data-a="c-view" data-id="${e.id}" data-c="${c.id}">
     <img src="${esc(e.thumb || e.url)}" alt="${esc(e.tortoise_name)}" loading="lazy" onerror="if(this.src!=='${esc(e.url)}')this.src='${esc(e.url)}'">
     ${ended ? `<span class="vc">${st.res?.[e.id] ?? 0} 票</span>` : own ? '<span class="vc own">你的作品</span>' : voted ? '<span class="vc on">已投 ♥</span>' : ''}
-    <span class="en2"><b>${esc(e.tortoise_name)}</b><small>${esc(e.species || '')}${e.lv ? `・Lv.${e.lv}` : ''}</small></span></button>`;
+    <span class="en2">${ttlTag(e.title)}<b>${esc(e.tortoise_name)}</b><small>${esc(e.species || '')}${e.lv ? `・Lv.${e.lv}` : ''}</small></span></button>`;
 }
 function viewContestBlock(c, ended){
   const st = ccache[c.id];
@@ -580,26 +600,42 @@ function viewArena(){
     <section class="panel"><div class="ph"><h2>參賽作品</h2><small style="color:var(--mut)">每場最多投 ${VOTES_PER} 票</small></div><p class="hint" style="margin:-4px 0 10px">👆 點擊照片可以看更清晰的大圖</p>${viewContestBlock(c, false)}
     <p class="hint">票數在比賽結束後才公布，作品順序每個人看到的都不同，避免跟風。結果會放在「名人堂」。</p></section>`;
 }
-function openShop(){
-  const g = gm();
-  openModal(`<h2>相框商店　<span style="color:var(--gold)">💎 ${g.gems}</span></h2>
-    <p class="hint" style="margin-top:0">相框畫在照片外圍，不會蓋到照片。買了永久擁有，投稿時可以選用。</p>
-    <div class="frlist">${Object.entries(FRAMES).filter(([k]) => k !== 'none').map(([k, [l, p]]) => { const own = g.frames.includes(k);
-      return `<button class="frit" data-a="${own ? 'noop' : 'buy'}" data-id="${k}"><div class="sw${frCls(k)}"><i>${turtleSVG('赫曼陸龜')}</i></div><b>${l}</b><small>${own ? '已擁有' : `💎 ${p}`}</small></button>`; }).join('')}</div>
+function openShop(tabk){
+  const g = gm(), t = cur(); if (tabk) shopTab = tabk;
+  const tabs = `<div class="stabs">${Object.entries(SHOP).map(([k, l]) => `<button class="${k === shopTab ? 'on' : ''}" data-a="shop-tab" data-id="${k}">${l}</button>`).join('')}</div>`;
+  const item = (k, own, eq, prev, name, price) => `<button class="frit ${eq ? 'eq' : ''}" data-a="${own ? 'equip' : 'buy'}" data-id="${k}">${prev}<b>${name}</b><small>${!own ? `💎 ${price}` : shopTab === 'frame' ? '已擁有・投稿時選用' : eq ? '✓ 使用中（點一下取消）' : '已擁有・點一下套用'}</small></button>`;
+  const mini = (ring, acc) => `<div class="avs"><div class="avw${ring}"><div class="avatar">${t.avatar ? `<img src="${t.avatar}" alt="">` : turtleSVG(t.species || '赫曼陸龜')}</div>${acc || ''}</div></div>`;
+  let list, note;
+  if (shopTab === 'frame') { note = '相框畫在照片外圍，不會蓋到照片。投稿選美時可以選用。';
+    list = Object.entries(FRAMES).filter(([k]) => k !== 'none').map(([k, [l, p]]) => item(k, g.frames.includes(k), false, `<div class="sw${frCls(k)}"><i>${turtleSVG('赫曼陸龜')}</i></div>`, l, p)); }
+  else if (shopTab === 'title') { note = `稱號會顯示在「${esc(t.name)}」的名字下方和選美參賽作品上。`;
+    list = Object.entries(TITLES).map(([k, [l, p]]) => item(k, g.titles.includes(k), t.title === k, `<div class="avs" style="height:56px">${ttlTag(k)}</div>`, l, p)); }
+  else if (shopTab === 'aframe') { note = `套在「${esc(t.name)}」的大頭貼外圈。`;
+    list = Object.entries(AFRAMES).map(([k, p]) => item(k, g.aframes.includes(k), t.aframe === k, mini(` ring fr-${k}`), FRAMES[k][0], p)); }
+  else { note = `讓「${esc(t.name)}」戴上配件，會出現在大頭貼上。`;
+    list = Object.entries(ACCS).map(([k, [l, e, p, pos]]) => item(k, g.accs.includes(k), t.acc === k, mini('', `<span class="acc ${pos}">${e}</span>`), l, p)); }
+  openModal(`<h2>寶石商店　<span style="color:var(--gold)">💎 ${g.gems}</span></h2>${tabs}
+    <p class="hint" style="margin-top:0">${note}${shopTab !== 'frame' && state.tortoises.length > 1 ? '（要套用到別隻龜，先在日記頁切換到牠）' : ''}</p>
+    <div class="frlist">${list.join('')}</div>
     <details><summary style="cursor:pointer;color:var(--mut);font-size:14px">怎麼賺寶石？</summary><p class="hint">每週第一筆測量紀錄 +${GEM_RECORD}；每場投稿 +${GEM_ENTER}；投完 ${VOTES_PER} 票 +${GEM_VOTED}；比賽結束後每得 1 票 +${PER_VOTE}；每日賽前三名 +${PRIZE.d.join('/+')}；每週賽前三名 +${PRIZE.w.join('/+')}（名次獎勵在名人堂結算，請在比賽結束後一週內回來看看）。</p></details>
     <div class="mbtns"><button class="btn ghost" data-a="close">關閉</button></div>`);
 }
-function buyFrame(k){
-  const g = gm(), [l, p] = FRAMES[k] || []; if (!l || g.frames.includes(k)) return;
+const shopItem = (tab, k) => tab === 'frame' ? FRAMES[k] && [FRAMES[k][0], FRAMES[k][1], 'frames'] : tab === 'title' ? TITLES[k] && [TITLES[k][0], TITLES[k][1], 'titles'] : tab === 'aframe' ? AFRAMES[k] && [FRAMES[k][0] + '大頭貼框', AFRAMES[k], 'aframes'] : ACCS[k] && [ACCS[k][0], ACCS[k][2], 'accs'];
+const EQ = { title:'title', aframe:'aframe', acc:'acc' };
+function buyItem(k){
+  const g = gm(), it = shopItem(shopTab, k); if (!it) return; const [l, p, bag] = it; if (g[bag].includes(k)) return;
   if (g.gems < p) return toast(`寶石不夠，還差 ${p - g.gems} 💎`);
-  ask(`用 ${p} 💎 買「${l}」相框？`, '購買', () => { g.gems -= p; g.frames.push(k); save(); toast(`已買下「${l}」相框`); render(); openShop(); }, '取消', () => openShop());
+  ask(`用 ${p} 💎 買「${l}」？`, '購買', () => { g.gems -= p; g[bag].push(k); if (EQ[shopTab]) cur()[EQ[shopTab]] = k; save(); toast(`已買下「${l}」${EQ[shopTab] ? '並套用' : ''}`); render(); openShop(); }, '取消', () => openShop());
+}
+function equipItem(k){
+  const f = EQ[shopTab]; if (!f) return; const t = cur(); t[f] = t[f] === k ? '' : k; save(); render(); openShop();
 }
 function findEntry(cid, id){ return ccache[cid]?.entries?.find(e => e.id === id); }
 function openEntry(cid, id){
   const e = findEntry(cid, id); if (!e) return; const st = ccache[cid], c = cid.startsWith('d') ? contestOf('d') : contestOf('w');
   const ended = c.id !== cid, own = e.user_id === API().me(), voted = st.mine.includes(e.id);
   openModal(`<div class="bigw${frCls(e.frame)}"><img class="big" src="${esc(e.url)}" alt=""></div>
-    <h2 style="margin:12px 0 2px">${esc(e.tortoise_name)}</h2><p style="margin:0;color:var(--mut)">${esc(e.species || '')}${e.lv ? `・照護等級 Lv.${e.lv}` : ''}</p>
+    <h2 style="margin:12px 0 2px">${esc(e.tortoise_name)} ${ttlTag(e.title)}</h2><p style="margin:0;color:var(--mut)">${esc(e.species || '')}${e.lv ? `・照護等級 Lv.${e.lv}` : ''}</p>
     ${e.caption ? `<p style="margin:8px 0 0">${esc(e.caption)}</p>` : ''}
     ${ended ? `<p style="font-weight:800;font-size:20px;margin:10px 0 0">${st.res?.[e.id] ?? 0} 票</p>` : ''}
     <div class="mbtns">${own && !ended ? `<button class="btn danger" data-a="c-withdraw" data-id="${e.id}" data-c="${cid}">撤回作品</button>` : !own ? `<button class="btn ghost" data-a="c-report" data-id="${e.id}" data-c="${cid}">檢舉</button>` : ''}
@@ -640,7 +676,7 @@ async function submitEntry(){
   if (!pendingPhoto) return toast('請先選一張照片');
   if (!$('#e-ok').checked) return toast('請勾選確認事項');
   const b = $('#e-go'); b.disabled = true; b.textContent = '上傳中…';
-  try { const thumb = await shrinkPhoto(pendingPhoto, 400, .72); await API().submit(c.id, pendingPhoto, { tortoise_name:t.name, species:t.species || '', caption:$('#e-cap').value.trim(), lv:lvOf(t.xp), ...(pendingFrame !== 'none' ? { frame:pendingFrame } : {}) }, thumb);
+  try { const thumb = await shrinkPhoto(pendingPhoto, 400, .72); await API().submit(c.id, pendingPhoto, { tortoise_name:t.name, species:t.species || '', caption:$('#e-cap').value.trim(), lv:lvOf(t.xp), ...(pendingFrame !== 'none' ? { frame:pendingFrame } : {}), ...(TITLES[t.title] ? { title:t.title } : {}) }, thumb);
     closeModal(); toast('參賽成功！'); reward(`gem-sub-${c.id}`, GEM_ENTER, '參賽獎勵'); save(); sfx('levelup'); ccache[c.id] = null; render(); }
   catch(e) { b.disabled = false; b.textContent = '送出參賽'; toast(/duplicate|unique/i.test(e.message) ? '這場比賽你已經投稿過了' : (e.message || '上傳失敗')); }
 }
@@ -690,7 +726,7 @@ function render(){
 const ACT = {
   switch:id => { state.activeId = id; save(); render(); }, tortoise:id => openTortoise(id), record:id => openRecord(id), 'save-record':id => saveRecord(id),
   'del-record':id => ask('確定刪除這筆紀錄？', '刪除', () => { const t = cur(); state.records[t.id] = state.records[t.id].filter(r => r.id !== id); save(); closeModal(); render(); }),
-  metric:id => { metric = id; render(); }, shop:() => openShop(), buy:id => buyFrame(id), noop:() => {},
+  metric:id => { metric = id; render(); }, shop:() => openShop(), buy:id => buyItem(id), equip:id => equipItem(id), 'shop-tab':id => openShop(id),
   'pick-frame':id => { pendingFrame = id; document.querySelectorAll('[data-a=pick-frame]').forEach(b => b.classList.toggle('on', b.dataset.id === id)); }, order:() => openOrder(),
   'ord-mv':(id, c) => { const o = window._ord, i = +id, j = i + +c; [o[i], o[j]] = [o[j], o[i]]; openOrder(o); },
   'ord-save':() => { state.metricOrder = [...window._ord]; metric = state.metricOrder[0]; save(); closeModal(); render(); toast('已更新順序'); }, range:id => { range = id === 'all' ? 'all' : +id; render(); }, care:id => logCare(id),
