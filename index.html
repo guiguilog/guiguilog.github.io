@@ -651,7 +651,7 @@ const shuffle = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) {
 const cloudAPI = {
   me:() => user?.id || null,
   async list(c){ const { data, error } = await sb.from('entries').select('id,user_id,tortoise_name,species,caption,photo_path,lv,frame,title,trophy').eq('contest', c); if (error) throw error;
-    const u = x => sb.storage.from(BUCKET).getPublicUrl(x).data.publicUrl;
+    const u = x => /^https?:/.test(x) ? x : sb.storage.from(BUCKET).getPublicUrl(x).data.publicUrl;
     return data.map(e => ({ ...e, url:u(e.photo_path), thumb:u(e.photo_path.replace(/\.jpg$/, '_t.jpg')) })); },
   async myVotes(c){ if (!user) return []; const { data, error } = await sb.from('votes').select('entry_id').eq('contest', c).eq('user_id', user.id); if (error) throw error; return data.map(v => v.entry_id); },
   async vote(c, id){ const { error } = await sb.from('votes').insert({ contest:c, entry_id:id }); if (error) throw error; },
