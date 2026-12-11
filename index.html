@@ -158,11 +158,26 @@ button,input,select{font:inherit;color:inherit}
 @media (prefers-reduced-motion:reduce){.fr{animation:none!important}}
 .avw{position:relative;flex:none;border-radius:50%;cursor:pointer}.avw.ring{padding:5px}.avw .avatar{border-width:2px}
 .acs{position:absolute;z-index:2;font-size:30px;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 2px #0005)}.acs.top{left:50%;top:-16px;transform:translateX(-50%) rotate(-8deg)}.acs.corner{right:-8px;top:-6px;transform:rotate(12deg)}
-.ttl{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(90deg,#c0607d,#8a4fa0);box-shadow:0 1px 3px #0003;white-space:nowrap}
+.ttl{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top;margin-top:6px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(90deg,#c0607d,#8a4fa0);box-shadow:0 1px 3px #0003;white-space:nowrap}
 .ttl.t2{background:linear-gradient(90deg,#3f8fd0,#5a5fc8)}.ttl.t3{color:#5a3d00;background:linear-gradient(115deg,#f6e27a,#fff3b0 40%,#e0b23e)}
 .en2 .ttl{margin:0 0 3px;align-self:flex-start;font-size:11px;padding:1px 8px}
 .ttl.tr1{color:#5a3d00;background:linear-gradient(115deg,#f6d55c,#fff6c8 45%,#e0a92e)}.ttl.tr2{color:#333;background:linear-gradient(115deg,#c9ced4,#f4f6f8 45%,#9aa1a9)}.ttl.tr3{color:#fff;background:linear-gradient(115deg,#c8834f,#e8b48a 45%,#9a5f33)}
 .trow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 4px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.trow:first-of-type{border-top:0}.trow b{font-size:26px}.trow span{flex:1}.trow small{color:var(--accent);font-weight:700}
+.ttl.th{color:#5a2a00;background:linear-gradient(90deg,#ffd86b,#ff9a9e,#c89bff,#7ad7ff,#ffd86b) 0 0/300% 100%;animation:frShift 4s linear infinite;box-shadow:0 0 8px #ffb3d980}
+.pass{position:relative;margin-top:14px;border-radius:18px;padding:14px 16px 10px;color:#3a2c1c;background:linear-gradient(135deg,#fbf4e4,#efe2c6);border:2px solid var(--accent);box-shadow:0 4px 14px #0002;overflow:hidden}
+.pass::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,#ffffff00 0 10px,#ffffff40 10px 11px);pointer-events:none}
+.pass .ph2{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px dashed #8a6d4a80;padding-bottom:6px;margin-bottom:10px;font-weight:900;letter-spacing:.5px}.pass .ph2 small{font-size:10px;letter-spacing:2px;opacity:.7}
+.pass .pb{display:flex;gap:14px;align-items:center}.pass .pb .avw .avatar{width:72px;height:72px;border-radius:14px}.pass .pb .avw{border-radius:16px}
+.pass dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px;flex:1;min-width:0}.pass dt{opacity:.6;font-size:12px;align-self:center}.pass dd{margin:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;position:relative}
+.slot{min-height:92px;border-radius:14px;border:2px dashed #8a6d4a66;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;text-align:center;font-size:11px;line-height:1.25;color:#6b5236}
+.slot b{font-size:30px;line-height:1}.slot.full{border-style:solid}
+.slot.k-d{background:#fff8;border-color:#c9b490}
+.slot.k-w{background:linear-gradient(160deg,#fffbe8,#f1e0b0);border-color:#d3a12a;box-shadow:inset 0 0 0 1px #fff}
+.slot.k-h{color:#4a1d4a;border:0;padding:8px 4px;background:linear-gradient(#fff6,#fff6) padding-box,linear-gradient(90deg,#ffd86b,#ff9a9e,#c89bff,#7ad7ff,#ffd86b) 0 0/300% 100%;animation:frShift 4s linear infinite;box-shadow:0 0 12px #ff9ad580}
+.slot.k-h b{filter:drop-shadow(0 0 6px #ffe08a)}
+.mrz{margin-top:10px;font:11px/1.3 ui-monospace,Menlo,monospace;letter-spacing:1.5px;opacity:.55;white-space:nowrap;overflow:hidden;position:relative}
+.trow .tb{display:flex;gap:6px}.trow .tb button{min-height:32px;padding:0 10px;border-radius:99px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:12px;cursor:pointer}.trow .tb button.on{background:var(--accent);border-color:var(--accent);color:#fff}
 .stabs{display:flex;gap:6px;overflow-x:auto;margin:4px 0 8px}.stabs button{flex:none;min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit;font-size:14px;cursor:pointer}.stabs button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 .frit.eq{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
 .avs{display:grid;place-items:center;height:96px;margin-bottom:6px}.avs .avatar{width:64px;height:64px;background:light-dark(#f3ece2,#2a241e)}.avs .avatar svg{width:52px;height:36px}
@@ -406,8 +421,8 @@ function viewDiary(){
   return `<header class="hero">
     <div class="tsel">${state.tortoises.map(x => `<button class="chip ${x.id === t.id ? 'on' : ''}" data-a="switch" data-id="${x.id}">${esc(x.name)}</button>`).join('')}<button class="chip" data-a="tortoise" aria-label="新增烏龜">＋ 新增</button></div>
     <div class="hrow">${avatarHTML(t, `data-a="tortoise" data-id="${t.id}"`)}
-      <div style="min-width:0"><h1>${esc(t.name)}</h1><p>${esc(t.species || '尚未設定品種')}${t.birth ? '・' + ageText(t.birth) : ''}</p><div style="display:flex;flex-wrap:wrap;gap:0 6px">${trophyTag(t.trophy)}${ttlTag(t.title)}</div></div>
-      <button class="icon" data-a="shop" style="width:auto;padding:0 10px;color:#fff">💎 ${gm().gems}</button><button class="icon" data-a="tortoise" data-id="${t.id}" style="margin-left:6px">設定</button></div>
+      <div style="min-width:0;flex:1"><h1>${esc(t.name)}</h1><p>${esc(t.species || '尚未設定品種')}${t.birth ? '・' + ageText(t.birth) : ''}</p><div style="display:flex;flex-wrap:wrap;gap:0 6px">${trophyTag(t.trophy)}${ttlTag(t.title)}</div></div>
+      <button class="icon" data-a="shop" style="width:auto;padding:0 10px;color:#fff;flex:none;white-space:nowrap">💎 ${gm().gems}</button><button class="icon" data-a="tortoise" data-id="${t.id}" style="margin-left:6px;flex:none;white-space:nowrap">設定</button></div>
     ${(() => { const l = lvOf(t.xp), lo = xpFloor(l), hi = xpFloor(l + 1), pc = l >= 30 ? 100 : Math.round((t.xp - lo) / (hi - lo) * 100); return `<div class="xp"><div><b>照護等級 Lv.${l}</b><span>${l >= 30 ? '已滿級' : `經驗 ${t.xp - lo}/${hi - lo}`}</span></div><div class="bar"><i style="width:${pc}%"></i></div></div>`; })()}
   </header>
   <section class="stats">${mo.map(k => stat(k, last[k])).join('')}</section>
@@ -418,9 +433,10 @@ function viewDiary(){
   <section class="panel"><div class="ph"><h2>每日任務</h2><small style="color:var(--mut)">每項 +10 經驗</small></div>
     <div class="care">${CARE.map(([k, l]) => { const lastC = careLog.filter(c => c.type === k).sort((a, b) => b.date.localeCompare(a.date))[0]; const done = lastC?.date === localDate(); return `<button data-a="care" data-id="${k}" style="${done ? 'border-color:var(--accent);color:var(--accent)' : ''}">${done ? '✓ ' : ''}${l}<small>${lastC ? daysAgo(lastC.date) : '尚無紀錄'}</small></button>`; }).join('')}</div>
     <div class="tasks"><span>新增測量紀錄（每天一次）<b>+15 經驗</b></span><span>照護等級會顯示在選美參賽作品上</span></div></section>
-  <section class="panel"><div class="ph"><h2>🏆 獎盃櫃</h2><small style="color:var(--mut)">點獎盃掛在名字下</small></div>
-    ${(() => { const names = state.tortoises.map(x => x.name), mine = gm().trophies.filter(x => x.tname === t.name || !names.includes(x.tname)).sort((a, b) => b.code.slice(2).localeCompare(a.code.slice(2)));
-      return mine.length ? mine.map(x => `<button class="trow" data-a="trophy" data-id="${x.code}"><b>${MEDAL[x.code.slice(-1)]}</b><span>${trophyText(x.code).replace(/ \S+$/, '')}<br><small style="color:var(--mut);font-weight:400">${x.code[0] === 'w' ? '每週主題賽' : '每日快閃賽'} 第 ${x.code.slice(-1)} 名${x.tname !== t.name ? `・${esc(x.tname)}` : ''}</small></span>${t.trophy === x.code ? '<small>使用中</small>' : ''}</button>`).join('')
+  ${passportHTML(t)}
+  <section class="panel"><div class="ph"><h2>🏆 獎盃櫃</h2><small style="color:var(--mut)">護照最多放 3 座</small></div>
+    ${(() => { const names = state.tortoises.map(x => x.name), mine = gm().trophies.filter(x => x.tname === t.name || !names.includes(x.tname)).sort((a, b) => trophySort(a.code, b.code));
+      return mine.length ? mine.map(x => `<div class="trow"><b>${x.code[0] === 'h' ? HOLIDAYS[x.code.slice(2, 12)]?.[3] || '' : ''}${MEDAL[x.code.slice(-1)]}</b><span>${trophyText(x.code).replace(/ \S+$/, '')}<br><small style="color:var(--mut);font-weight:400">${{ h:'節日特別賽', w:'每週主題賽', d:'每日快閃賽' }[x.code[0]]} 第 ${x.code.slice(-1)} 名${x.tname !== t.name ? `・${esc(x.tname)}` : ''}</small></span><span class="tb" style="flex:none"><button class="${t.trophy === x.code ? 'on' : ''}" data-a="trophy" data-id="${x.code}">名字</button><button class="${(t.showcase || []).includes(x.code) ? 'on' : ''}" data-a="showcase" data-id="${x.code}">護照</button></span></div>`).join('')
         : '<p class="empty">還沒有獎盃。參加選美拿下每日或每週前三名，就能得到專屬獎盃！</p>'; })()}</section>
   <section class="panel"><div class="ph"><h2>測量紀錄</h2><button class="btn" data-a="record">＋ 新增</button></div>
     ${recs.length ? `<div class="rec head"><span>日期</span>${mo.map(k => `<span>${METRICS[k][0]} ${METRICS[k][1]}</span>`).join('')}</div>` + recs.map(r => `<div class="rec" data-a="record" data-id="${r.id}"><span>${r.date.replaceAll('-', '/')}</span>${mo.map(k => `<span>${+r[k] > 0 ? +r[k] : '-'}</span>`).join('')}</div>`).join('') : '<p class="empty">還沒有紀錄，按「新增」記下第一筆吧！</p>'}
@@ -508,12 +524,29 @@ const twMonday = (addWeeks = 0) => { const d = twNow(); d.setUTCDate(d.getUTCDat
 const dayNo = s => Math.round(Date.parse(s + 'T00:00:00Z') / 864e5);
 const themeFor = (kind, date) => { const n = dayNo(date); return kind === 'd' ? DAILY_THEMES[((n % 7) + 7) % 7] : WEEKLY_THEMES[((Math.floor(n / 7) % 12) + 12) % 12]; };
 const MEDAL = ['', '🥇', '🥈', '🥉'];
+/* 節日特別賽：開始日期 → [名稱, 主題, 天數, 圖示] */
+const HOLIDAYS = { '2026-12-21':['聖誕節','最有聖誕氣氛',7,'🎄'], '2027-02-04':['春節','最有年味',7,'🧧'], '2027-04-01':['兒童節','最童心未泯',5,'🎈'], '2027-09-13':['中秋節','最佳賞月龜',5,'🥮'], '2027-10-28':['萬聖節','最佳變裝',5,'🎃'] };
+const KIND_RANK = { h:3, w:2, d:1 };
 function trophyText(code){
-  const m = /^([dw])-(\d{4})-(\d{2})-(\d{2}):([123])$/.exec(code || ''); if (!m) return '';
-  const [, k, y, mo, d, r] = m, th = themeFor(k, `${y}-${mo}-${d}`);
+  const m = /^([dwh])-(\d{4})-(\d{2})-(\d{2}):([123])$/.exec(code || ''); if (!m) return '';
+  const [, k, y, mo, d, r] = m, date = `${y}-${mo}-${d}`;
+  if (k === 'h') { const h = HOLIDAYS[date]; return h ? `${y} ${h[0]} ${h[1]} ${MEDAL[r]}` : ''; }
+  const th = themeFor(k, date);
   return k === 'w' ? `${y}年${+mo}月 ${th} ${MEDAL[r]}` : `${+mo}/${+d} ${th} ${MEDAL[r]}`;
 }
-const trophyTag = code => trophyText(code) ? `<span class="ttl tr${code.slice(-1)}">${trophyText(code)}</span>` : '';
+const trophyTag = code => trophyText(code) ? `<span class="ttl ${code[0] === 'h' ? 'th' : 'tr' + code.slice(-1)}">${code[0] === 'h' ? HOLIDAYS[code.slice(2, 12)][3] + ' ' : ''}${trophyText(code)}</span>` : '';
+const trophySort = (a, b) => KIND_RANK[b[0]] - KIND_RANK[a[0]] || a.slice(-1) - b.slice(-1) || b.slice(2).localeCompare(a.slice(2));
+function passportHTML(t){
+  const show = (t.showcase || []).filter(c => trophyText(c)).sort(trophySort).slice(0, 3), l = lvOf(t.xp);
+  const slot = c => { if (!c) return '<div class="slot">空位<br><small>從獎盃櫃放入</small></div>';
+    const k = c[0], date = c.slice(2, 12), r = c.slice(-1), h = HOLIDAYS[date];
+    const label = k === 'h' ? `${h[0]}<br>${h[1]}` : k === 'w' ? `${+date.slice(5, 7)}月週賽<br>${themeFor('w', date)}` : `${+date.slice(5, 7)}/${+date.slice(8)}<br>${themeFor('d', date)}`;
+    return `<div class="slot full k-${k}"><b>${k === 'h' ? h[3] : ''}${MEDAL[r]}</b><span>${label}</span></div>`; };
+  const mrz = ('TL<' + t.id.toUpperCase().replace(/[^A-Z0-9]/g, '') + '<<' + (t.birth || '0000-00-00').replaceAll('-', '') + '<<LV' + l + '<<<<<<<<<<<<<<<<<<<<').slice(0, 44);
+  return `<section class="pass"><div class="ph2"><span>🐢 龜龜護照</span><small>TORTOISE PASSPORT</small></div>
+    <div class="pb">${avatarHTML(t)}<dl><dt>姓名</dt><dd>${esc(t.name)}</dd><dt>品種</dt><dd>${esc(t.species || '未填寫')}</dd><dt>生日</dt><dd>${t.birth ? t.birth.replaceAll('-', '/') + '・' + ageText(t.birth) : '未填寫'}</dd><dt>等級</dt><dd>照護 Lv.${l}${TITLES[t.title] ? '・' + TITLES[t.title][0] : ''}</dd></dl></div>
+    <div class="slots">${[0, 1, 2].map(i => slot(show[i])).join('')}</div><div class="mrz">${mrz}</div></section>`;
+}
 function contestOf(kind, off = 0){
   const date = kind === 'd' ? twDate(off) : twMonday(off), n = dayNo(date);
   const theme = themeFor(kind, date);
@@ -702,7 +735,7 @@ async function submitEntry(){
   if (!pendingPhoto) return toast('請先選一張照片');
   if (!$('#e-ok').checked) return toast('請勾選確認事項');
   const b = $('#e-go'); b.disabled = true; b.textContent = '上傳中…';
-  try { const thumb = await shrinkPhoto(pendingPhoto, 400, .72), meta = { tortoise_name:t.name, species:t.species || '', caption:$('#e-cap').value.trim(), lv:lvOf(t.xp), ...(pendingFrame !== 'none' ? { frame:pendingFrame } : {}), ...(TITLES[t.title] ? { title:t.title } : {}), ...(trophyText(t.trophy) ? { trophy:t.trophy } : {}) };
+  try { const thumb = await shrinkPhoto(pendingPhoto, 400, .72), meta = { tortoise_name:t.name, species:t.species || '', caption:$('#e-cap').value.trim(), lv:lvOf(t.xp), ...(pendingFrame !== 'none' ? { frame:pendingFrame } : {}), ...(TITLES[t.title] ? { title:t.title } : {}), ...(/^[dw]/.test(t.trophy || '') && trophyText(t.trophy) ? { trophy:t.trophy } : {}) };
     try { await API().submit(c.id, pendingPhoto, meta, thumb); } catch(err) { if (!/獎盃/.test(err.message) || !meta.trophy) throw err; delete meta.trophy; t.trophy = ''; await API().submit(c.id, pendingPhoto, meta, thumb); }
     closeModal(); toast('參賽成功！'); reward(`gem-sub-${c.id}`, GEM_ENTER, '參賽獎勵'); save(); sfx('levelup'); ccache[c.id] = null; render(); }
   catch(e) { b.disabled = false; b.textContent = '送出參賽'; toast(/duplicate|unique/i.test(e.message) ? '這場比賽你已經投稿過了' : (e.message || '上傳失敗')); }
@@ -754,7 +787,8 @@ function render(){
 const ACT = {
   switch:id => { state.activeId = id; sfx('flip'); save(); render(); }, tortoise:id => openTortoise(id), record:id => openRecord(id), 'save-record':id => saveRecord(id),
   'del-record':id => ask('確定刪除這筆紀錄？', '刪除', () => { const t = cur(); state.records[t.id] = state.records[t.id].filter(r => r.id !== id); save(); closeModal(); render(); }),
-  metric:id => { metric = id; sfx('select'); render(); }, trophy:id => { const t = cur(); t.trophy = t.trophy === id ? '' : id; sfx(t.trophy ? 'pick' : 'unselect'); save(); render(); toast(t.trophy ? '已掛上獎盃稱號' : '已取下獎盃稱號'); }, shop:() => openShop(), buy:id => buyItem(id), equip:id => equipItem(id), 'shop-tab':id => { sfx('tap'); openShop(id); }, mute:() => { gm().mute = !gm().mute; save(); render(); if (!gm().mute) sfx('select'); },
+  metric:id => { metric = id; sfx('select'); render(); }, showcase:id => { const t = cur(), sc = (t.showcase ||= []), i = sc.indexOf(id); if (i >= 0) { sc.splice(i, 1); sfx('unselect'); } else { if (sc.filter(c => trophyText(c)).length >= 3) { sfx('err'); return toast('護照最多放 3 座獎盃，先取出一座'); } sc.push(id); sfx('pick'); } save(); render(); },
+  trophy:id => { const t = cur(); t.trophy = t.trophy === id ? '' : id; sfx(t.trophy ? 'pick' : 'unselect'); save(); render(); toast(t.trophy ? '已掛上獎盃稱號' : '已取下獎盃稱號'); }, shop:() => openShop(), buy:id => buyItem(id), equip:id => equipItem(id), 'shop-tab':id => { sfx('tap'); openShop(id); }, mute:() => { gm().mute = !gm().mute; save(); render(); if (!gm().mute) sfx('select'); },
   'pick-frame':id => { pendingFrame = id; document.querySelectorAll('[data-a=pick-frame]').forEach(b => b.classList.toggle('on', b.dataset.id === id)); }, order:() => openOrder(),
   'ord-mv':(id, c) => { const o = window._ord, i = +id, j = i + +c; [o[i], o[j]] = [o[j], o[i]]; openOrder(o); },
   'ord-save':() => { sfx('save'); state.metricOrder = [...window._ord]; metric = state.metricOrder[0]; save(); closeModal(); render(); toast('已更新順序'); }, range:id => { range = id === 'all' ? 'all' : +id; sfx('select'); render(); }, care:id => logCare(id),
