@@ -415,7 +415,7 @@ let askYes, askNo;
 function ask(msg, yes, onYes, no = '取消', onNo){ askYes = onYes; askNo = onNo; openModal(`<p style="margin:0 0 16px">${esc(msg)}</p><div class="mbtns"><button class="btn ghost" data-a="ask-no">${esc(no)}</button><button class="btn" data-a="ask-yes">${esc(yes)}</button></div>`); }
 
 /* ---------- 日記 ---------- */
-let tab = 'diary', metric = null, range = 5, chart = null, chOff = 0;
+let tab = 'diary', metric = null, range = 5, chart = null, chOff = 0, recRange = 5;
 const stat = (k, v) => `<div class="stat"><span>${METRICS[k][0]}</span>${+v > 0 ? `<b>${+v}</b><small>${METRICS[k][1]}</small>` : '<b>-</b>'}</div>`;
 function viewDiary(){
   const t = cur(), recs = sortedRecs(t.id), last = recs[0] || {}, careLog = state.care[t.id], mo = morder(); metric ??= mo[0];
@@ -440,8 +440,10 @@ function viewDiary(){
       const shown = cabOpen ? mine : mine.slice(0, 3);
       return shown.map(x => trophyRow(x, t, 'trophy')).join('') + (mine.length > 3 ? `<button class="btn ghost" data-a="cab-open" style="width:100%;margin-top:8px">${cabOpen ? '收合' : `展開全部（還有 ${mine.length - 3} 座）`}</button>` : '') + '<p class="hint">點「名字」把獎盃掛在名字下。護照在「帳號」頁。</p>'; })()}</section>
   <section class="panel"><div class="ph"><h2>測量紀錄</h2><button class="btn" data-a="record">＋ 新增</button></div>
-    ${recs.length ? `<div class="rec head"><span>日期</span>${mo.map(k => `<span>${METRICS[k][0]} ${METRICS[k][1]}</span>`).join('')}</div>` + recs.map(r => `<div class="rec" data-a="record" data-id="${r.id}"><span>${r.date.replaceAll('-', '/')}</span>${mo.map(k => `<span>${+r[k] > 0 ? +r[k] : '-'}</span>`).join('')}</div>`).join('') : '<p class="empty">還沒有紀錄，按「新增」記下第一筆吧！</p>'}
-    <p class="hint">點一下紀錄可以編輯或刪除。每週第一次新增紀錄 +${GEM_RECORD} 💎。</p></section>`;
+    <p class="hint" style="margin:-4px 0 10px">點一下紀錄可以編輯或刪除。每週第一次新增紀錄 +${GEM_RECORD} 💎。</p>
+    ${recs.length > 5 ? `<div class="seg">${[5,15,'all'].map(r => `<button class="${r === recRange ? 'on' : ''}" data-a="rec-range" data-id="${r}">${r === 'all' ? `全部（${recs.length}）` : '近' + r + '筆'}</button>`).join('')}</div>` : ''}
+    ${recs.length ? `<div class="rec head"><span>日期</span>${mo.map(k => `<span>${METRICS[k][0]} ${METRICS[k][1]}</span>`).join('')}</div>` + (recRange === 'all' ? recs : recs.slice(0, recRange)).map(r => `<div class="rec" data-a="record" data-id="${r.id}"><span>${r.date.replaceAll('-', '/')}</span>${mo.map(k => `<span>${+r[k] > 0 ? +r[k] : '-'}</span>`).join('')}</div>`).join('') : '<p class="empty">還沒有紀錄，按「新增」記下第一筆吧！</p>'}
+  </section>`;
 }
 function chartWindow(){
   const all = sortedRecs(cur().id).reverse().filter(r => +r[metric] > 0);
@@ -879,7 +881,7 @@ function render(){
 const ACT = {
   switch:id => { state.activeId = id; chOff = 0; sfx('flip'); save(); render(); }, tortoise:id => openTortoise(id), record:id => openRecord(id), 'save-record':id => saveRecord(id),
   'del-record':id => ask('確定刪除這筆紀錄？', '刪除', () => { const t = cur(); state.records[t.id] = state.records[t.id].filter(r => r.id !== id); save(); closeModal(); render(); }),
-  metric:id => { metric = id; chOff = 0; sfx('select'); render(); }, 'share-pass':() => sharePassport(), 'pick-show':() => openShowPicker(), 'cab-open':() => { cabOpen = !cabOpen; sfx('tap'); render(); },
+  metric:id => { metric = id; chOff = 0; sfx('select'); render(); }, 'share-pass':() => sharePassport(), 'pick-show':() => openShowPicker(), 'rec-range':id => { recRange = id === 'all' ? 'all' : +id; sfx('select'); render(); }, 'cab-open':() => { cabOpen = !cabOpen; sfx('tap'); render(); },
   showcase:id => { const t = cur(), sc = (t.showcase ||= []), i = sc.indexOf(id); if (i >= 0) { sc.splice(i, 1); sfx('unselect'); } else { if (sc.filter(c => trophyText(c)).length >= 3) { sfx('err'); return toast('護照最多放 3 座獎盃，先取出一座'); } sc.push(id); sfx('pick'); } save(); render(); if (!$('#modal').classList.contains('hidden')) openShowPicker(); },
   trophy:id => { const t = cur(); t.trophy = t.trophy === id ? '' : id; sfx(t.trophy ? 'pick' : 'unselect'); save(); render(); toast(t.trophy ? '已掛上獎盃稱號' : '已取下獎盃稱號'); }, shop:() => openShop(), buy:id => buyItem(id), equip:id => equipItem(id), 'shop-tab':id => { sfx('tap'); openShop(id); }, mute:() => { gm().mute = !gm().mute; save(); render(); if (!gm().mute) sfx('select'); },
   'pick-frame':id => { pendingFrame = id; document.querySelectorAll('[data-a=pick-frame]').forEach(b => b.classList.toggle('on', b.dataset.id === id)); }, order:() => openOrder(),
