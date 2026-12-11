@@ -570,7 +570,7 @@ function viewArena(){
       <p>還剩 ${leftText(c.end)}・${st?.entries ? st.entries.length + ' 件作品・' : ''}你還有 ${Math.max(0, left)} 票</p>
       ${!canPlay ? '<button class="btn light" data-a="c-login">登入後參賽和投票</button>' : mine ? `<button class="btn light" data-a="c-view" data-id="${mine.id}" data-c="${c.id}">查看我的參賽作品</button>` : `<button class="btn light" data-a="c-enter">參加比賽</button>`}
     </section>
-    <section class="panel"><div class="ph"><h2>參賽作品</h2><small style="color:var(--mut)">點照片放大・每場最多投 ${VOTES_PER} 票</small></div>${viewContestBlock(c, false)}
+    <section class="panel"><div class="ph"><h2>參賽作品</h2><small style="color:var(--mut)">每場最多投 ${VOTES_PER} 票</small></div><p class="hint" style="margin:-4px 0 10px">👆 點擊照片可以看更清晰的大圖</p>${viewContestBlock(c, false)}
     <p class="hint">票數在比賽結束後才公布，作品順序每個人看到的都不同，避免跟風。結果會放在「名人堂」。</p></section>`;
 }
 function openShop(){
