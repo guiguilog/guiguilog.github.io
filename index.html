@@ -141,7 +141,20 @@ button,input,select{font:inherit;color:inherit}
 .m1::before{content:"1";background:#d3a12a}.m2::before{content:"2";background:#9aa1a9}.m3::before{content:"3";background:#b07445}
 .big{width:100%;max-height:60vh;object-fit:contain;border-radius:14px;background:#0001}
 .eprev{width:96px;height:96px;border-radius:12px;border:1px dashed var(--line);display:grid;place-items:center;font-size:12px;color:var(--mut);overflow:hidden;position:relative}
-.eprev img{width:100%;height:100%;object-fit:cover}.eprev small{position:absolute;bottom:2px;right:4px;background:#000a;color:#fff;border-radius:4px;padding:0 4px}
+.eprev img{width:100%;height:100%;object-fit:cover}
+.fr{padding:7px;box-shadow:inset 0 0 0 1px #0002}.fr>img{border-radius:10px}.entry.fr .en2{left:7px;right:7px;bottom:7px;border-radius:0 0 10px 10px}
+.bigw{border-radius:16px}.bigw.fr{padding:10px}.bigw .big{display:block;margin:0 auto}
+.fr-wood{background:repeating-linear-gradient(100deg,#7a4a22 0 5px,#a0703c 5px 9px,#8b5a2b 9px 14px)}
+.fr-leaf{background:radial-gradient(circle at 30% 30%,#9ccc65 0 3px,transparent 4px) 0 0/14px 14px,radial-gradient(circle at 70% 70%,#cfe8a9 0 2px,transparent 3px) 0 0/14px 14px,#4f8a3c}
+.fr-sakura{background:radial-gradient(circle,#fff 0 2px,transparent 3px) 0 0/12px 12px,radial-gradient(circle,#ffd1e0 0 2px,transparent 3px) 6px 6px/12px 12px,#f08cb0}
+.fr-star{background:radial-gradient(circle,#fff 0 1px,transparent 2px) 0 0/11px 13px,radial-gradient(circle,#ffe58a 0 1.5px,transparent 2.5px) 5px 7px/17px 15px,linear-gradient(160deg,#1d2a5a,#4a2f7a)}
+.fr-gold{background:linear-gradient(135deg,#f6e27a,#c9952b 25%,#fff3b0 50%,#b8831f 75%,#f6e27a);box-shadow:inset 0 0 0 2px #fff8,0 0 10px #d3a12a80}
+.gembtn{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:800;color:var(--gold);cursor:pointer}
+.frlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
+.frit{border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center;background:transparent;cursor:pointer;font:inherit;color:inherit}
+.frit.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.frit .sw{height:64px;border-radius:10px;display:grid;place-items:center}.frit .sw i{width:100%;height:100%;border-radius:6px;background:light-dark(#eee4d8,#2a241e);display:block}
+.frit small{display:block;color:var(--mut)}.eprev small{position:absolute;bottom:2px;right:4px;background:#000a;color:#fff;border-radius:4px;padding:0 4px}
 </style>
 <style>
 #modal{position:fixed;inset:0;background:#0007;display:flex;align-items:flex-end;justify-content:center;z-index:50}
@@ -311,7 +324,13 @@ async function save(){
 }
 const cur = () => state.tortoises.find(t => t.id === state.activeId);
 const sortedRecs = id => [...state.records[id]].sort((a, b) => b.date.localeCompare(a.date));
-function reward(key, n, why){ const g = state.game; if (g.rewards[key]) return; g.rewards[key] = 1; g.gems += n; setTimeout(() => toast(`${why}　+${n} 💎`), 300); }
+const gm = () => { const g = state.game ??= {}; g.gems ??= 30; g.rewards ??= {}; g.frames ??= ['none']; return g; };
+function reward(key, n, why){ const g = gm(); if (g.rewards[key] || n <= 0) return false; g.rewards[key] = 1; g.gems += n; setTimeout(() => toast(`${why}　+${n} 💎`), 300); return true; }
+/* 相框：畫在照片外圍的邊框，不蓋住照片 */
+const FRAMES = { none:['無框',0], wood:['木紋',30], leaf:['葉子',60], sakura:['粉紅花',100], star:['星空',150], gold:['金框',250] };
+const frCls = f => f && f !== 'none' && FRAMES[f] ? ` fr fr-${f}` : '';
+/* 比賽獎勵：名次（每日／每週）與每票 */
+const PRIZE = { d:[30,20,10], w:[100,60,40] }, PER_VOTE = 1, GEM_ENTER = 5, GEM_VOTED = 3, GEM_RECORD = 10;
 
 /* ---------- 雲端（Supabase） ---------- */
 let sb = null, user = null, syncMsg = '';
@@ -367,7 +386,7 @@ function viewDiary(){
     <div class="tasks"><span>新增測量紀錄（每天一次）<b>+15 經驗</b></span><span>照護等級會顯示在選美參賽作品上</span></div></section>
   <section class="panel"><div class="ph"><h2>測量紀錄</h2><button class="btn" data-a="record">＋ 新增</button></div>
     ${recs.length ? `<div class="rec head"><span>日期</span>${mo.map(k => `<span>${METRICS[k][0]} ${METRICS[k][1]}</span>`).join('')}</div>` + recs.map(r => `<div class="rec" data-a="record" data-id="${r.id}"><span>${r.date.replaceAll('-', '/')}</span>${mo.map(k => `<span>${+r[k] > 0 ? +r[k] : '-'}</span>`).join('')}</div>`).join('') : '<p class="empty">還沒有紀錄，按「新增」記下第一筆吧！</p>'}
-    <p class="hint">點一下紀錄可以編輯或刪除。每週第一次新增紀錄 +10 💎。</p></section>`;
+    <p class="hint">點一下紀錄可以編輯或刪除。每週第一次新增紀錄 +${GEM_RECORD} 💎。</p></section>`;
 }
 function drawChart(){
   const cv = $('#chart'); if (!cv) return; if (chart) { chart.destroy(); chart = null; }
@@ -394,7 +413,7 @@ function saveRecord(id){
   if (!date) return toast('請選擇日期');
   if (!rec.weight && !rec.carapace && !rec.plastron) return toast('至少填一個數值');
   if (id) Object.assign(state.records[t.id].find(x => x.id === id), rec);
-  else { state.records[t.id].push({ id:uid(), ...rec }); const xk = `xp-rec-${t.id}-${localDate()}`; if (!state.game.rewards[xk]) { state.game.rewards[xk] = 1; addXP(t, 15); } }
+  else { state.records[t.id].push({ id:uid(), ...rec }); const xk = `xp-rec-${t.id}-${localDate()}`; if (!gm().rewards[xk]) { gm().rewards[xk] = 1; addXP(t, 15); } reward(`gem-rec-${twMonday()}`, GEM_RECORD, '本週第一筆測量紀錄'); }
   save(); closeModal(); render(); toast('已儲存');
 }
 function logCare(k){
@@ -461,7 +480,7 @@ const shuffle = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) {
 /* 雲端版：Supabase 資料表 entries / votes / reports ＋ Storage bucket「contest」 */
 const cloudAPI = {
   me:() => user?.id || null,
-  async list(c){ const { data, error } = await sb.from('entries').select('id,user_id,tortoise_name,species,caption,photo_path,lv').eq('contest', c); if (error) throw error;
+  async list(c){ const { data, error } = await sb.from('entries').select('id,user_id,tortoise_name,species,caption,photo_path,lv,frame').eq('contest', c); if (error) throw error;
     const u = x => sb.storage.from(BUCKET).getPublicUrl(x).data.publicUrl;
     return data.map(e => ({ ...e, url:u(e.photo_path), thumb:u(e.photo_path.replace(/\.jpg$/, '_t.jpg')) })); },
   async myVotes(c){ if (!user) return []; const { data, error } = await sb.from('votes').select('entry_id').eq('contest', c).eq('user_id', user.id); if (error) throw error; return data.map(v => v.entry_id); },
@@ -506,12 +525,21 @@ async function loadContest(c, ended){
   try {
     const api = API(), [entries, mine, res] = await Promise.all([api.list(k), api.myVotes(k), ended ? api.results(k) : Promise.resolve(null)]);
     ccache[k] = { entries, mine, res, loaded:true };
+    if (ended && res) claimPrize(c, entries, res);
   } catch(e) { ccache[k] = { err:e.message || '載入失敗' }; }
   if (tab === 'arena') render();
 }
+function claimPrize(c, entries, res){
+  const me = API().me(); if (!me || !sb) return;
+  const e = entries.find(x => x.user_id === me); if (!e) return;
+  const v = res[e.id] ?? 0, rank = 1 + entries.filter(x => (res[x.id] ?? 0) > v).length;
+  const bonus = v > 0 && rank <= 3 ? PRIZE[c.kind][rank - 1] : 0, n = bonus + v * PER_VOTE;
+  const why = `${c.kind === 'd' ? '每日賽' : '每週賽'}「${c.theme}」${bonus ? `第 ${rank} 名・` : ''}得到 ${v} 票`;
+  if (reward(`gem-res-${c.id}`, n, why)) { save(); if (tab === 'arena') setTimeout(render, 50); }
+}
 function entryCard(e, c, st, ended){
   const own = e.user_id === API().me(), voted = st.mine.includes(e.id);
-  return `<button class="entry" data-a="c-view" data-id="${e.id}" data-c="${c.id}">
+  return `<button class="entry${frCls(e.frame)}" data-a="c-view" data-id="${e.id}" data-c="${c.id}">
     <img src="${esc(e.thumb || e.url)}" alt="${esc(e.tortoise_name)}" loading="lazy" onerror="if(this.src!=='${esc(e.url)}')this.src='${esc(e.url)}'">
     ${ended ? `<span class="vc">${st.res?.[e.id] ?? 0} 票</span>` : own ? '<span class="vc own">你的作品</span>' : voted ? '<span class="vc on">已投 ♥</span>' : ''}
     <span class="en2"><b>${esc(e.tortoise_name)}</b><small>${esc(e.species || '')}${e.lv ? `・Lv.${e.lv}` : ''}</small></span></button>`;
@@ -527,7 +555,7 @@ function viewContestBlock(c, ended){
   return `<div class="egrid">${list.map((e, i) => (ended && i < 3 ? `<div class="medal m${i + 1}">${entryCard(e, c, st, true)}</div>` : entryCard(e, c, st, ended))).join('')}</div>`;
 }
 function viewArena(){
-  const demo = !sb, head = `<div class="atop"><h2 style="font-size:24px">龜龜選美</h2><button class="btn ghost" style="min-height:36px;padding:0 12px;font-size:13px" data-a="c-refresh">重新整理</button></div>
+  const demo = !sb, head = `<div class="atop"><h2 style="font-size:24px">龜龜選美</h2><span style="display:flex;gap:8px"><button class="gembtn" data-a="shop">💎 ${gm().gems}</button><button class="btn ghost" style="min-height:36px;padding:0 12px;font-size:13px" data-a="c-refresh">重新整理</button></span></div>
     ${demo ? '<p class="demo">示範模式：下面是範例作品，投稿和投票只存在這次瀏覽。網站接上 Supabase 後，大家的照片和票數才會互通。</p>' : ''}
     <div class="seg" style="margin-top:8px">${[['d','今日快閃賽'],['w','本週主題賽'],['h','名人堂']].map(([k, l]) => `<button class="${cv === k ? 'on' : ''}" data-a="c-tab" data-id="${k}">${l}</button>`).join('')}</div>`;
   if (cv === 'h') {
@@ -545,11 +573,25 @@ function viewArena(){
     <section class="panel"><div class="ph"><h2>參賽作品</h2><small style="color:var(--mut)">點照片放大・每場最多投 ${VOTES_PER} 票</small></div>${viewContestBlock(c, false)}
     <p class="hint">票數在比賽結束後才公布，作品順序每個人看到的都不同，避免跟風。結果會放在「名人堂」。</p></section>`;
 }
+function openShop(){
+  const g = gm();
+  openModal(`<h2>相框商店　<span style="color:var(--gold)">💎 ${g.gems}</span></h2>
+    <p class="hint" style="margin-top:0">相框畫在照片外圍，不會蓋到照片。買了永久擁有，投稿時可以選用。</p>
+    <div class="frlist">${Object.entries(FRAMES).filter(([k]) => k !== 'none').map(([k, [l, p]]) => { const own = g.frames.includes(k);
+      return `<button class="frit" data-a="${own ? 'noop' : 'buy'}" data-id="${k}"><div class="sw${frCls(k)}"><i></i></div><b>${l}</b><small>${own ? '已擁有' : `💎 ${p}`}</small></button>`; }).join('')}</div>
+    <details><summary style="cursor:pointer;color:var(--mut);font-size:14px">怎麼賺寶石？</summary><p class="hint">每週第一筆測量紀錄 +${GEM_RECORD}；每場投稿 +${GEM_ENTER}；投完 ${VOTES_PER} 票 +${GEM_VOTED}；比賽結束後每得 1 票 +${PER_VOTE}；每日賽前三名 +${PRIZE.d.join('/+')}；每週賽前三名 +${PRIZE.w.join('/+')}（名次獎勵在名人堂結算，請在比賽結束後一週內回來看看）。</p></details>
+    <div class="mbtns"><button class="btn ghost" data-a="close">關閉</button></div>`);
+}
+function buyFrame(k){
+  const g = gm(), [l, p] = FRAMES[k] || []; if (!l || g.frames.includes(k)) return;
+  if (g.gems < p) return toast(`寶石不夠，還差 ${p - g.gems} 💎`);
+  ask(`用 ${p} 💎 買「${l}」相框？`, '購買', () => { g.gems -= p; g.frames.push(k); save(); toast(`已買下「${l}」相框`); render(); openShop(); }, '取消', () => openShop());
+}
 function findEntry(cid, id){ return ccache[cid]?.entries?.find(e => e.id === id); }
 function openEntry(cid, id){
   const e = findEntry(cid, id); if (!e) return; const st = ccache[cid], c = cid.startsWith('d') ? contestOf('d') : contestOf('w');
   const ended = c.id !== cid, own = e.user_id === API().me(), voted = st.mine.includes(e.id);
-  openModal(`<img class="big" src="${esc(e.url)}" alt="">
+  openModal(`<div class="bigw${frCls(e.frame)}"><img class="big" src="${esc(e.url)}" alt=""></div>
     <h2 style="margin:12px 0 2px">${esc(e.tortoise_name)}</h2><p style="margin:0;color:var(--mut)">${esc(e.species || '')}${e.lv ? `・照護等級 Lv.${e.lv}` : ''}</p>
     ${e.caption ? `<p style="margin:8px 0 0">${esc(e.caption)}</p>` : ''}
     ${ended ? `<p style="font-weight:800;font-size:20px;margin:10px 0 0">${st.res?.[e.id] ?? 0} 票</p>` : ''}
@@ -561,16 +603,18 @@ async function doVote(cid, id){
   if (sb && !user) return toast('請先到「帳號」登入');
   const st = ccache[cid], voted = st.mine.includes(id);
   if (!voted && st.mine.length >= VOTES_PER) return toast(`每場最多 ${VOTES_PER} 票，可以先收回其他票`);
-  try { voted ? await API().unvote(cid, id) : await API().vote(cid, id); st.mine = voted ? st.mine.filter(v => v !== id) : [...st.mine, id]; sfx(voted ? 'unselect' : 'select'); toast(voted ? '已收回' : '投票成功 ♥'); closeModal(); render(); }
+  try { voted ? await API().unvote(cid, id) : await API().vote(cid, id); st.mine = voted ? st.mine.filter(v => v !== id) : [...st.mine, id]; sfx(voted ? 'unselect' : 'select'); toast(voted ? '已收回' : '投票成功 ♥'); if (st.mine.length >= VOTES_PER && sb && reward(`gem-vote-${cid}`, GEM_VOTED, `投完 ${VOTES_PER} 票`)) save(); closeModal(); render(); }
   catch(e) { toast(e.message || '投票失敗'); }
 }
-let pendingPhoto = null;
+let pendingPhoto = null, pendingFrame = 'none';
 function openEnter(){
-  const c = contestOf(cv); pendingPhoto = null;
+  const c = contestOf(cv); pendingPhoto = null; if (!gm().frames.includes(pendingFrame)) pendingFrame = 'none';
   openModal(`<h2>參加「${c.theme}」</h2>
     <label class="f">參賽的龜<select id="e-t">${state.tortoises.map(t => `<option value="${t.id}" ${t.id === state.activeId ? 'selected' : ''}>${esc(t.name)}${t.species ? '（' + esc(t.species) + '）' : ''}</option>`).join('')}</select></label>
     <div class="ph" style="margin:4px 0 10px"><div id="e-prev" class="eprev">還沒選照片</div><label class="btn ghost" style="display:inline-flex;align-items:center">選擇照片<input type="file" accept="image/*" id="e-file" hidden></label></div>
     <label class="f">一句話介紹（選填）<input id="e-cap" maxlength="40" placeholder="例如：剛泡完澡，一臉滿足"></label>
+    <div style="font-size:14px;margin-bottom:6px">相框 <small style="color:var(--mut)">（到 💎 商店買更多）</small></div>
+    <div class="frlist" style="grid-template-columns:repeat(3,minmax(0,1fr))">${gm().frames.filter(k => FRAMES[k]).map(k => `<button class="frit ${k === pendingFrame ? 'on' : ''}" data-a="pick-frame" data-id="${k}"><div class="sw${frCls(k)}" style="height:44px"><i></i></div><small>${FRAMES[k][0]}</small></button>`).join('')}</div>
     <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-bottom:12px"><input type="checkbox" id="e-ok" style="width:20px;height:20px;flex:none">這是我自己拍的照片，主角是龜，沒有拍到其他人的臉或個人資料。</label>
     <p class="hint" style="margin-top:0">照片會壓縮後公開給所有使用者看，每場比賽只能投稿一次，結束前可以撤回。</p>
     <div class="mbtns"><button class="btn ghost" data-a="close">取消</button><button class="btn" data-a="c-submit" id="e-go">送出參賽</button></div>`);
@@ -589,8 +633,8 @@ async function submitEntry(){
   if (!pendingPhoto) return toast('請先選一張照片');
   if (!$('#e-ok').checked) return toast('請勾選確認事項');
   const b = $('#e-go'); b.disabled = true; b.textContent = '上傳中…';
-  try { const thumb = await shrinkPhoto(pendingPhoto, 400, .72); await API().submit(c.id, pendingPhoto, { tortoise_name:t.name, species:t.species || '', caption:$('#e-cap').value.trim(), lv:lvOf(t.xp) }, thumb);
-    closeModal(); toast('參賽成功！'); sfx('levelup'); ccache[c.id] = null; render(); }
+  try { const thumb = await shrinkPhoto(pendingPhoto, 400, .72); await API().submit(c.id, pendingPhoto, { tortoise_name:t.name, species:t.species || '', caption:$('#e-cap').value.trim(), lv:lvOf(t.xp), ...(pendingFrame !== 'none' ? { frame:pendingFrame } : {}) }, thumb);
+    closeModal(); toast('參賽成功！'); reward(`gem-sub-${c.id}`, GEM_ENTER, '參賽獎勵'); save(); sfx('levelup'); ccache[c.id] = null; render(); }
   catch(e) { b.disabled = false; b.textContent = '送出參賽'; toast(/duplicate|unique/i.test(e.message) ? '這場比賽你已經投稿過了' : (e.message || '上傳失敗')); }
 }
 
@@ -639,7 +683,8 @@ function render(){
 const ACT = {
   switch:id => { state.activeId = id; save(); render(); }, tortoise:id => openTortoise(id), record:id => openRecord(id), 'save-record':id => saveRecord(id),
   'del-record':id => ask('確定刪除這筆紀錄？', '刪除', () => { const t = cur(); state.records[t.id] = state.records[t.id].filter(r => r.id !== id); save(); closeModal(); render(); }),
-  metric:id => { metric = id; render(); }, order:() => openOrder(),
+  metric:id => { metric = id; render(); }, shop:() => openShop(), buy:id => buyFrame(id), noop:() => {},
+  'pick-frame':id => { pendingFrame = id; document.querySelectorAll('[data-a=pick-frame]').forEach(b => b.classList.toggle('on', b.dataset.id === id)); }, order:() => openOrder(),
   'ord-mv':(id, c) => { const o = window._ord, i = +id, j = i + +c; [o[i], o[j]] = [o[j], o[i]]; openOrder(o); },
   'ord-save':() => { state.metricOrder = [...window._ord]; metric = state.metricOrder[0]; save(); closeModal(); render(); toast('已更新順序'); }, range:id => { range = id === 'all' ? 'all' : +id; render(); }, care:id => logCare(id),
   swatch:id => { window._editT.theme = id; document.querySelectorAll('.swatch button').forEach(b => b.classList.toggle('on', b.dataset.id === id)); },
@@ -665,7 +710,7 @@ document.addEventListener('click', e => {
   const f = ACT[el.dataset.a]; if (f) { e.preventDefault(); f(el.dataset.id, el.dataset.c); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
-(async () => { await load(); render(); await initAuth(); render(); })();
+(async () => { await load(); render(); await initAuth(); render(); if (user) for (const c of [contestOf('d', -1), contestOf('w', -1)]) if (!gm().rewards[`gem-res-${c.id}`]) loadContest(c, true); })();
 }
 </script>
 </body>
