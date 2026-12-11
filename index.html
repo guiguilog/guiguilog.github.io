@@ -187,7 +187,9 @@ button,input,select{font:inherit;color:inherit}
 .avw{position:relative;flex:none;border-radius:50%;cursor:pointer}.avw.ring{padding:5px}.avw .avatar{border-width:2px}
 .acs{position:absolute;z-index:2;font-size:30px;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 2px #0005)}.acs.top{left:50%;top:-16px;transform:translateX(-50%) rotate(-8deg)}.acs.corner{right:-8px;top:-6px;transform:rotate(12deg)}
 .ttl{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top;margin-top:6px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(90deg,#c0607d,#8a4fa0);box-shadow:0 1px 3px #0003;white-space:nowrap}
-.ttl.t4{color:#fff;background:linear-gradient(90deg,#ff6b6b,#ffb84d,#6bd68c,#5ab0ff,#a782ff,#ff6b6b) 0 0/300% 100%;animation:frShift 4s linear infinite;text-shadow:0 1px 2px #0006}.ttl.t2{background:linear-gradient(90deg,#3f8fd0,#5a5fc8)}.ttl.t3{color:#5a3d00;background:linear-gradient(115deg,#f6e27a,#fff3b0 40%,#e0b23e)}
+.ttl.t4{color:#fff;background:linear-gradient(90deg,#ff6b6b,#ffb84d,#6bd68c,#5ab0ff,#a782ff,#ff6b6b) 0 0/300% 100%;animation:frShift 4s linear infinite;text-shadow:0 1px 2px #0006}.chipb{border:0;background:none;padding:0;margin:0;cursor:pointer;max-width:100%;font:inherit}.chipb:active{transform:scale(.95)}.ttl.tadd{background:#ffffff33;border:1.5px dashed #fffa;box-shadow:none}
+.plist{display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow:auto}.prow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1.5px solid var(--line);border-radius:14px;background:var(--card,transparent);color:inherit;cursor:pointer;font:inherit;text-align:left}.prow .ttl{margin-top:0}.prow.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}.prow b{color:var(--accent)}
+.ttl.t2{background:linear-gradient(90deg,#3f8fd0,#5a5fc8)}.ttl.t3{color:#5a3d00;background:linear-gradient(115deg,#f6e27a,#fff3b0 40%,#e0b23e)}
 .en2 .ttl{margin:0 0 3px;align-self:flex-start;font-size:11px;padding:1px 8px}
 .ttl.tr1{color:#5a3d00;background:linear-gradient(115deg,#f6d55c,#fff6c8 45%,#e0a92e)}.ttl.tr2{color:#333;background:linear-gradient(115deg,#c9ced4,#f4f6f8 45%,#9aa1a9)}.ttl.tr3{color:#fff;background:linear-gradient(115deg,#c8834f,#e8b48a 45%,#9a5f33)}
 .trow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 4px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.trow:first-of-type{border-top:0}.trow b{font-size:26px}.trow span{flex:1}.trow small{color:var(--accent);font-weight:700}
@@ -456,7 +458,7 @@ function viewDiary(){
   return `<header class="hero">
     <div class="htop"><div class="tsel" style="flex:1;min-width:0;padding-bottom:0">${state.tortoises.map(x => `<button class="chip ${x.id === t.id ? 'on' : ''}" data-a="switch" data-id="${x.id}">${esc(x.name)}</button>`).join('')}<button class="chip" data-a="tortoise" aria-label="新增烏龜">＋ 新增</button></div><button class="icon" data-a="shop" style="width:auto;padding:0 10px;color:#fff;flex:none;white-space:nowrap;margin-left:0">💎 ${gm().gems}</button><button class="icon" data-a="tortoise" data-id="${t.id}" style="margin-left:0;flex:none;white-space:nowrap">設定</button></div>
     <div class="hrow">${avatarHTML(t, `data-a="tortoise" data-id="${t.id}"`)}
-      <div style="min-width:0;flex:1"><h1>${esc(t.name)}</h1><p>${esc(t.species || '尚未設定品種')}${t.birth ? '・' + ageText(t.birth) : ''}</p><div style="display:flex;flex-wrap:wrap;gap:0 6px">${trophyTag(t.trophy)}${ttlTag(t.title)}</div></div></div>
+      <div style="min-width:0;flex:1"><h1>${esc(t.name)}</h1><p>${esc(t.species || '尚未設定品種')}${t.birth ? '・' + ageText(t.birth) : ''}</p><div style="display:flex;flex-wrap:wrap;gap:0 6px">${trophyText(t.trophy) ? `<button class="chipb" data-a="pick-trophy" aria-label="更換獎盃稱號">${trophyTag(t.trophy)}</button>` : myTrophies(t).length ? '<button class="chipb" data-a="pick-trophy"><span class="ttl tadd">＋ 掛獎盃</span></button>' : ''}${TITLES[t.title] ? `<button class="chipb" data-a="pick-title" aria-label="更換稱號">${ttlTag(t.title)}</button>` : gm().titles.length ? '<button class="chipb" data-a="pick-title"><span class="ttl tadd">＋ 稱號</span></button>' : ''}</div></div></div>
     ${(() => { const l = lvOf(t.xp), lo = xpFloor(l), hi = xpFloor(l + 1), pc = l >= 30 ? 100 : Math.round((t.xp - lo) / (hi - lo) * 100); return `<div class="xp"><div><b>照護等級 Lv.${l}</b><span>${l >= 30 ? '已滿級' : `經驗 ${t.xp - lo}/${hi - lo}`}</span></div><div class="bar"><i style="width:${pc}%"></i></div></div>`; })()}
   </header>
   <section class="stats">${mo.map(k => stat(k, last[k])).join('')}</section>
@@ -607,6 +609,20 @@ function trophyText(code){
 const trophyTag = code => trophyText(code) ? `<span class="ttl ${code[0] === 'h' ? 'th' : 'tr' + code.slice(-1)}">${code[0] === 'h' ? HOLIDAYS[code.slice(2, 12)][3] + ' ' : ''}${trophyText(code)}</span>` : '';
 const trophySort = (a, b) => KIND_RANK[b[0]] - KIND_RANK[a[0]] || a.slice(-1) - b.slice(-1) || b.slice(2).localeCompare(a.slice(2));
 let cabOpen = false;
+function openTitlePicker(){
+  const t = cur(), g = gm(), own = Object.keys(TITLES).filter(k => g.titles.includes(k));
+  openModal(`<h2>更換稱號</h2><p class="hint" style="margin-top:0">選一個稱號給「${esc(t.name)}」，會顯示在名字下方和選美作品上。</p>
+    <div class="plist">${own.map(k => `<button class="prow ${t.title === k ? 'on' : ''}" data-a="set-title" data-id="${k}">${ttlTag(k)}${t.title === k ? '<b>✓</b>' : ''}</button>`).join('')}
+    <button class="prow ${!t.title ? 'on' : ''}" data-a="set-title" data-id=""><span style="color:var(--mut)">不使用稱號</span>${!t.title ? '<b>✓</b>' : ''}</button></div>
+    <div class="mbtns"><button class="btn ghost" data-a="shop-title">💎 去商店買更多</button><button class="btn" data-a="close">完成</button></div>`);
+}
+function openTrophyPicker(){
+  const t = cur(), tr = myTrophies(t);
+  openModal(`<h2>更換獎盃稱號</h2><p class="hint" style="margin-top:0">選一座獎盃掛在「${esc(t.name)}」的名字下方。</p>
+    <div class="plist">${tr.map(x => `<button class="prow ${t.trophy === x.code ? 'on' : ''}" data-a="set-trophy" data-id="${x.code}">${trophyTag(x.code)}${t.trophy === x.code ? '<b>✓</b>' : ''}</button>`).join('')}
+    <button class="prow ${!trophyText(t.trophy) ? 'on' : ''}" data-a="set-trophy" data-id=""><span style="color:var(--mut)">不掛獎盃</span>${!trophyText(t.trophy) ? '<b>✓</b>' : ''}</button></div>
+    <div class="mbtns"><button class="btn" data-a="close">完成</button></div>`);
+}
 const myTrophies = t => { const names = state.tortoises.map(x => x.name); return gm().trophies.filter(x => x.tname === t.name || !names.includes(x.tname)).sort((a, b) => trophySort(a.code, b.code)); };
 function trophyRow(x, t, mode){
   const on = mode === 'trophy' ? t.trophy === x.code : (t.showcase || []).includes(x.code);
@@ -1069,6 +1085,9 @@ const ACT = {
   'del-record':id => ask('確定刪除這筆紀錄？', '刪除', () => { const t = cur(); state.records[t.id] = state.records[t.id].filter(r => r.id !== id); save(); closeModal(); render(); }),
   metric:id => { metric = id; chOff = 0; sfx('select'); render(); }, 'share-pass':() => sharePassport(), 'pick-show':() => openShowPicker(), 'rec-range':id => { recRange = id === 'all' ? 'all' : +id; sfx('select'); render(); }, 'cab-open':() => { cabOpen = !cabOpen; sfx('tap'); render(); },
   showcase:id => { const t = cur(), sc = (t.showcase ||= []), i = sc.indexOf(id); if (i >= 0) { sc.splice(i, 1); sfx('unselect'); } else { if (sc.filter(c => trophyText(c)).length >= 3) { sfx('err'); return toast('護照最多放 3 座獎盃，先取出一座'); } sc.push(id); sfx('pick'); } save(); render(); if (!$('#modal').classList.contains('hidden')) openShowPicker(); },
+  'pick-title':() => { sfx('tap'); openTitlePicker(); }, 'pick-trophy':() => { sfx('tap'); openTrophyPicker(); }, 'shop-title':() => openShop('title'),
+  'set-title':id => { const t = cur(); t.title = id; sfx(id ? 'pick' : 'unselect'); save(); render(); openTitlePicker(); },
+  'set-trophy':id => { const t = cur(); t.trophy = id; sfx(id ? 'pick' : 'unselect'); save(); render(); openTrophyPicker(); },
   trophy:id => { const t = cur(); t.trophy = t.trophy === id ? '' : id; sfx(t.trophy ? 'pick' : 'unselect'); save(); render(); toast(t.trophy ? '已掛上獎盃稱號' : '已取下獎盃稱號'); }, shop:() => openShop(), buy:id => buyItem(id), equip:id => equipItem(id), 'shop-tab':id => { sfx('tap'); openShop(id); }, mute:() => { gm().mute = !gm().mute; save(); render(); if (!gm().mute) sfx('select'); },
   'pick-frame':id => { pendingFrame = id; document.querySelectorAll('[data-a=pick-frame]').forEach(b => b.classList.toggle('on', b.dataset.id === id)); }, order:() => openOrder(),
   'ord-mv':(id, c) => { const o = window._ord, i = +id, j = i + +c; [o[i], o[j]] = [o[j], o[i]]; openOrder(o); },
