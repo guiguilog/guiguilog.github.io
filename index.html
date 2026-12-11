@@ -433,11 +433,11 @@ function viewDiary(){
   <section class="panel"><div class="ph"><h2>每日任務</h2><small style="color:var(--mut)">每項 +10 經驗</small></div>
     <div class="care">${CARE.map(([k, l]) => { const lastC = careLog.filter(c => c.type === k).sort((a, b) => b.date.localeCompare(a.date))[0]; const done = lastC?.date === localDate(); return `<button data-a="care" data-id="${k}" style="${done ? 'border-color:var(--accent);color:var(--accent)' : ''}">${done ? '✓ ' : ''}${l}<small>${lastC ? daysAgo(lastC.date) : '尚無紀錄'}</small></button>`; }).join('')}</div>
     <div class="tasks"><span>新增測量紀錄（每天一次）<b>+15 經驗</b></span><span>照護等級會顯示在選美參賽作品上</span></div></section>
-  ${passportHTML(t)}
-  <section class="panel"><div class="ph"><h2>🏆 獎盃櫃</h2><small style="color:var(--mut)">護照最多放 3 座</small></div>
+  <section class="panel"><div class="ph"><h2>🏆 獎盃櫃</h2><small style="color:var(--mut)">${gm().trophies.length ? '共 ' + gm().trophies.filter(x => x.tname === t.name || !state.tortoises.some(y => y.name === x.tname)).length + ' 座' : ''}</small></div>
     ${(() => { const names = state.tortoises.map(x => x.name), mine = gm().trophies.filter(x => x.tname === t.name || !names.includes(x.tname)).sort((a, b) => trophySort(a.code, b.code));
-      return mine.length ? mine.map(x => `<div class="trow"><b>${x.code[0] === 'h' ? HOLIDAYS[x.code.slice(2, 12)]?.[3] || '' : ''}${MEDAL[x.code.slice(-1)]}</b><span>${trophyText(x.code).replace(/ \S+$/, '')}<br><small style="color:var(--mut);font-weight:400">${{ h:'節日特別賽', w:'每週主題賽', d:'每日快閃賽' }[x.code[0]]} 第 ${x.code.slice(-1)} 名${x.tname !== t.name ? `・${esc(x.tname)}` : ''}</small></span><span class="tb" style="flex:none"><button class="${t.trophy === x.code ? 'on' : ''}" data-a="trophy" data-id="${x.code}">名字</button><button class="${(t.showcase || []).includes(x.code) ? 'on' : ''}" data-a="showcase" data-id="${x.code}">護照</button></span></div>`).join('')
-        : '<p class="empty">還沒有獎盃。參加選美拿下每日或每週前三名，就能得到專屬獎盃！</p>'; })()}</section>
+      if (!mine.length) return '<p class="empty">還沒有獎盃。參加選美拿下每日或每週前三名，就能得到專屬獎盃！</p>';
+      const shown = cabOpen ? mine : mine.slice(0, 3);
+      return shown.map(x => trophyRow(x, t, 'trophy')).join('') + (mine.length > 3 ? `<button class="btn ghost" data-a="cab-open" style="width:100%;margin-top:8px">${cabOpen ? '收合' : `展開全部（還有 ${mine.length - 3} 座）`}</button>` : '') + '<p class="hint">點「名字」把獎盃掛在名字下。護照在「帳號」頁。</p>'; })()}</section>
   <section class="panel"><div class="ph"><h2>測量紀錄</h2><button class="btn" data-a="record">＋ 新增</button></div>
     ${recs.length ? `<div class="rec head"><span>日期</span>${mo.map(k => `<span>${METRICS[k][0]} ${METRICS[k][1]}</span>`).join('')}</div>` + recs.map(r => `<div class="rec" data-a="record" data-id="${r.id}"><span>${r.date.replaceAll('-', '/')}</span>${mo.map(k => `<span>${+r[k] > 0 ? +r[k] : '-'}</span>`).join('')}</div>`).join('') : '<p class="empty">還沒有紀錄，按「新增」記下第一筆吧！</p>'}
     <p class="hint">點一下紀錄可以編輯或刪除。每週第一次新增紀錄 +${GEM_RECORD} 💎。</p></section>`;
@@ -536,16 +536,73 @@ function trophyText(code){
 }
 const trophyTag = code => trophyText(code) ? `<span class="ttl ${code[0] === 'h' ? 'th' : 'tr' + code.slice(-1)}">${code[0] === 'h' ? HOLIDAYS[code.slice(2, 12)][3] + ' ' : ''}${trophyText(code)}</span>` : '';
 const trophySort = (a, b) => KIND_RANK[b[0]] - KIND_RANK[a[0]] || a.slice(-1) - b.slice(-1) || b.slice(2).localeCompare(a.slice(2));
+let cabOpen = false;
+const myTrophies = t => { const names = state.tortoises.map(x => x.name); return gm().trophies.filter(x => x.tname === t.name || !names.includes(x.tname)).sort((a, b) => trophySort(a.code, b.code)); };
+function trophyRow(x, t, mode){
+  const on = mode === 'trophy' ? t.trophy === x.code : (t.showcase || []).includes(x.code);
+  return `<div class="trow"><b>${x.code[0] === 'h' ? HOLIDAYS[x.code.slice(2, 12)]?.[3] || '' : ''}${MEDAL[x.code.slice(-1)]}</b><span>${trophyText(x.code).replace(/ \S+$/, '')}<br><small style="color:var(--mut);font-weight:400">${{ h:'節日特別賽', w:'每週主題賽', d:'每日快閃賽' }[x.code[0]]} 第 ${x.code.slice(-1)} 名${x.tname !== t.name ? `・${esc(x.tname)}` : ''}</small></span><span class="tb" style="flex:none"><button class="${on ? 'on' : ''}" data-a="${mode}" data-id="${x.code}">${mode === 'trophy' ? '名字' : on ? '✓ 已放入' : '放入護照'}</button></span></div>`;
+}
+/* 把護照畫成圖片，用來分享 */
+async function passportImage(t){
+  const W = 1080, H = 700, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const F = (w, z) => `${w} ${z}px "PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif`;
+  const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect(X, Y, w, h, r); };
+  const acc = THEMES[t.theme]?.[1] || '#8a6a4a';
+  let g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#fbf4e4'); g.addColorStop(1, '#ecdcbc');
+  rr(6, 6, W - 12, H - 12, 40); x.fillStyle = g; x.fill(); x.lineWidth = 10; x.strokeStyle = acc; x.stroke();
+  x.save(); x.clip(); x.strokeStyle = '#ffffff55'; x.lineWidth = 2; for (let i = -H; i < W; i += 22) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + H, H); x.stroke(); } x.restore();
+  x.fillStyle = '#3a2c1c'; x.font = F(900, 44); x.textBaseline = 'middle'; x.fillText('🐢 龜龜護照', 50, 70);
+  x.font = F(700, 22); x.textAlign = 'right'; x.globalAlpha = .6; x.fillText('T O R T O I S E   P A S S P O R T', W - 50, 72); x.globalAlpha = 1; x.textAlign = 'left';
+  x.setLineDash([10, 8]); x.strokeStyle = '#8a6d4a88'; x.lineWidth = 2; x.beginPath(); x.moveTo(50, 112); x.lineTo(W - 50, 112); x.stroke(); x.setLineDash([]);
+  // 大頭貼
+  const RING = { wood:'#8b5a2b', leaf:'#4f9a3c', sakura:'#f27ca6', ocean:'#2b7fc0', berry:'#e8475a', star:'#4b2a80', rainbow:'#a782ff', gold:'#d3a12a' };
+  const ax = 50, ay = 140, as = 230;
+  if (RING[t.aframe]) { rr(ax - 10, ay - 10, as + 20, as + 20, 40); x.fillStyle = RING[t.aframe]; x.fill(); }
+  rr(ax, ay, as, as, 32); x.fillStyle = '#fff'; x.fill();
+  const src = t.avatar || 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(turtleSVG(t.species || '赫曼陸龜').replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+  try { const im = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+    x.save(); rr(ax, ay, as, as, 32); x.clip();
+    if (t.avatar) x.drawImage(im, ax, ay, as, as); else { const w = as * .82, h = w * im.height / im.width; x.drawImage(im, ax + (as - w) / 2, ay + (as - h) / 2, w, h); }
+    x.restore(); } catch(e) {}
+  const A = ACCS[t.acc]; if (A) { x.font = F(400, 76); x.textAlign = 'center'; A[3] === 'top' ? x.fillText(A[1], ax + as / 2, ay - 8) : x.fillText(A[1], ax + as - 4, ay + 12); x.textAlign = 'left'; }
+  // 資料
+  const l = lvOf(t.xp), rows = [['姓名', t.name], ['品種', t.species || '未填寫'], ['生日', t.birth ? t.birth.replaceAll('-', '/') + '・' + ageText(t.birth) : '未填寫'], ['等級', `照護 Lv.${l}${TITLES[t.title] ? '・' + TITLES[t.title][0] : ''}`]];
+  rows.forEach(([k, v], i) => { const y = 165 + i * 56; x.fillStyle = '#3a2c1c99'; x.font = F(500, 26); x.fillText(k, 330, y); x.fillStyle = '#3a2c1c'; x.font = F(800, 36); let s = String(v); while (x.measureText(s).width > W - 470 && s.length > 1) s = s.slice(0, -1); x.fillText(s === String(v) ? s : s + '…', 410, y); });
+  // 三座獎盃
+  const show = (t.showcase || []).filter(c => trophyText(c)).sort(trophySort).slice(0, 3), sw = (W - 100 - 40) / 3;
+  show.concat([null, null, null]).slice(0, 3).forEach((code, i) => { const X = 50 + i * (sw + 20), Y = 410, h = 190;
+    rr(X, Y, sw, h, 26);
+    if (!code) { x.setLineDash([12, 10]); x.strokeStyle = '#8a6d4a77'; x.lineWidth = 3; x.stroke(); x.setLineDash([]); x.fillStyle = '#8a6d4a88'; x.font = F(600, 26); x.textAlign = 'center'; x.fillText('空位', X + sw / 2, Y + h / 2); x.textAlign = 'left'; return; }
+    const k = code[0], date = code.slice(2, 12), H2 = HOLIDAYS[date];
+    if (k === 'h') { const gg = x.createLinearGradient(X, Y, X + sw, Y + h); ['#ffd86b', '#ff9a9e', '#c89bff', '#7ad7ff'].forEach((c, j) => gg.addColorStop(j / 3, c)); x.fillStyle = gg; x.shadowColor = '#ff9ad5'; x.shadowBlur = 24; }
+    else if (k === 'w') { const gg = x.createLinearGradient(X, Y, X, Y + h); gg.addColorStop(0, '#fffbe8'); gg.addColorStop(1, '#f1e0b0'); x.fillStyle = gg; }
+    else x.fillStyle = '#ffffffaa';
+    x.fill(); x.shadowBlur = 0; x.lineWidth = 4; x.strokeStyle = k === 'h' ? '#ffffffcc' : k === 'w' ? '#d3a12a' : '#c9b490'; x.stroke();
+    x.textAlign = 'center'; x.fillStyle = '#3a2c1c'; x.font = F(400, 64); x.fillText((k === 'h' ? H2[3] : '') + MEDAL[code.slice(-1)], X + sw / 2, Y + 62);
+    const l1 = k === 'h' ? `${date.slice(0, 4)} ${H2[0]}` : k === 'w' ? `${date.slice(0, 4)}年${+date.slice(5, 7)}月 週賽` : `${+date.slice(5, 7)}/${+date.slice(8)} 每日賽`, l2 = k === 'h' ? H2[1] : themeFor(k, date);
+    x.font = F(700, 26); x.fillText(l1, X + sw / 2, Y + 125); x.font = F(800, 28); x.fillText(l2, X + sw / 2, Y + 160); x.textAlign = 'left'; });
+  x.fillStyle = '#3a2c1c88'; x.font = '24px ui-monospace,Menlo,monospace'; x.fillText(('TL<' + t.id.toUpperCase().replace(/[^A-Z0-9]/g, '') + '<<' + (t.birth || '').replaceAll('-', '') + '<<<<<<<<<<<<<<<<<<<<').slice(0, 38), 50, 650);
+  x.textAlign = 'right'; x.font = F(700, 24); x.fillText('guiguilog.github.io', W - 50, 650);
+  return new Promise(ok => c.toBlob(ok, 'image/png'));
+}
+async function sharePassport(){
+  const t = cur(); toast('護照圖片產生中…');
+  try { const blob = await passportImage(t), file = new File([blob], `龜龜護照_${t.name}.png`, { type:'image/png' }), text = `我的龜龜「${t.name}」的護照 🐢 一起來龜龜日記記錄成長、參加選美！ https://guiguilog.github.io/`;
+    if (navigator.canShare?.({ files:[file] })) { try { await navigator.share({ files:[file], text, title:'龜龜護照' }); return; } catch(e) { if (e.name === 'AbortError') return; } }
+    const url = URL.createObjectURL(blob);
+    openModal(`<h2>龜龜護照</h2><img src="${url}" alt="龜龜護照" style="width:100%;border-radius:14px"><p class="hint">長按圖片可以儲存或分享。</p><div class="mbtns"><button class="btn ghost" data-a="close">關閉</button><a class="btn" href="${url}" download="龜龜護照_${esc(t.name)}.png" style="display:inline-flex;align-items:center;text-decoration:none">下載圖片</a></div>`);
+  } catch(e) { toast('產生圖片失敗'); }
+}
 function passportHTML(t){
   const show = (t.showcase || []).filter(c => trophyText(c)).sort(trophySort).slice(0, 3), l = lvOf(t.xp);
-  const slot = c => { if (!c) return '<div class="slot">空位<br><small>從獎盃櫃放入</small></div>';
+  const slot = c => { if (!c) return '<div class="slot">空位<br><small>從下方放入</small></div>';
     const k = c[0], date = c.slice(2, 12), r = c.slice(-1), h = HOLIDAYS[date];
     const label = k === 'h' ? `${h[0]}<br>${h[1]}` : k === 'w' ? `${+date.slice(5, 7)}月週賽<br>${themeFor('w', date)}` : `${+date.slice(5, 7)}/${+date.slice(8)}<br>${themeFor('d', date)}`;
     return `<div class="slot full k-${k}"><b>${k === 'h' ? h[3] : ''}${MEDAL[r]}</b><span>${label}</span></div>`; };
   const mrz = ('TL<' + t.id.toUpperCase().replace(/[^A-Z0-9]/g, '') + '<<' + (t.birth || '0000-00-00').replaceAll('-', '') + '<<LV' + l + '<<<<<<<<<<<<<<<<<<<<').slice(0, 44);
   return `<section class="pass"><div class="ph2"><span>🐢 龜龜護照</span><small>TORTOISE PASSPORT</small></div>
     <div class="pb">${avatarHTML(t)}<dl><dt>姓名</dt><dd>${esc(t.name)}</dd><dt>品種</dt><dd>${esc(t.species || '未填寫')}</dd><dt>生日</dt><dd>${t.birth ? t.birth.replaceAll('-', '/') + '・' + ageText(t.birth) : '未填寫'}</dd><dt>等級</dt><dd>照護 Lv.${l}${TITLES[t.title] ? '・' + TITLES[t.title][0] : ''}</dd></dl></div>
-    <div class="slots">${[0, 1, 2].map(i => slot(show[i])).join('')}</div><div class="mrz">${mrz}</div></section>`;
+    <div class="slots">${[0, 1, 2].map(i => slot(show[i])).join('')}</div><div class="mrz">${esc(mrz)}</div></section>`;
 }
 function contestOf(kind, off = 0){
   const date = kind === 'd' ? twDate(off) : twMonday(off), n = dayNo(date);
@@ -751,7 +808,13 @@ function viewAccount(){
     <div class="row"><button class="btn" data-a="login">登入</button><button class="btn ghost" data-a="signup">註冊新帳號</button></div><p class="hint">${esc(syncMsg)}</p>`;
   else cloud = `<p>已登入：<b>${esc(user.email || '匿名帳號')}</b></p><p class="hint">${esc(syncMsg || '資料變更後會自動同步')}</p>
     <div class="row"><button class="btn" data-a="sync">立即同步</button><button class="btn ghost" data-a="logout">登出</button><button class="btn danger" data-a="del-cloud">刪除雲端資料</button></div>`;
+  const t = cur(), tr = myTrophies(t);
   return `<div class="atop"><h2 style="font-size:24px">帳號與資料</h2></div>
+    ${state.tortoises.length > 1 ? `<div class="tsel" style="margin-top:8px">${state.tortoises.map(x => `<button class="chip ${x.id === t.id ? 'on' : ''}" data-a="switch" data-id="${x.id}" style="${x.id === t.id ? 'background:var(--accent);color:#fff;border-color:var(--accent)' : 'background:transparent;color:inherit;border-color:var(--line)'}">${esc(x.name)}</button>`).join('')}</div>` : ''}
+    ${passportHTML(t)}
+    <div class="row" style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-a="share-pass" style="flex:1">📤 分享護照</button></div>
+    <section class="panel"><div class="ph"><h2>護照上的獎盃</h2><small style="color:var(--mut)">最多 3 座</small></div>
+      ${tr.length ? tr.map(x => trophyRow(x, t, 'showcase')).join('') : '<p class="empty">還沒有獎盃。參加選美拿下前三名，就能放進護照！</p>'}</section>
     <section class="panel acc"><h2>雲端帳號</h2>${cloud}</section>
     <section class="panel acc"><h2>備份</h2><p>目前資料大小約 ${kb} KB${localOK ? '' : '（⚠ 這個瀏覽器無法本機儲存，請記得匯出備份）'}。</p>
       <div class="row"><button class="btn ghost" data-a="export">匯出備份</button><button class="btn ghost" data-a="import">匯入備份</button></div></section>
@@ -787,7 +850,8 @@ function render(){
 const ACT = {
   switch:id => { state.activeId = id; sfx('flip'); save(); render(); }, tortoise:id => openTortoise(id), record:id => openRecord(id), 'save-record':id => saveRecord(id),
   'del-record':id => ask('確定刪除這筆紀錄？', '刪除', () => { const t = cur(); state.records[t.id] = state.records[t.id].filter(r => r.id !== id); save(); closeModal(); render(); }),
-  metric:id => { metric = id; sfx('select'); render(); }, showcase:id => { const t = cur(), sc = (t.showcase ||= []), i = sc.indexOf(id); if (i >= 0) { sc.splice(i, 1); sfx('unselect'); } else { if (sc.filter(c => trophyText(c)).length >= 3) { sfx('err'); return toast('護照最多放 3 座獎盃，先取出一座'); } sc.push(id); sfx('pick'); } save(); render(); },
+  metric:id => { metric = id; sfx('select'); render(); }, 'share-pass':() => sharePassport(), 'cab-open':() => { cabOpen = !cabOpen; sfx('tap'); render(); },
+  showcase:id => { const t = cur(), sc = (t.showcase ||= []), i = sc.indexOf(id); if (i >= 0) { sc.splice(i, 1); sfx('unselect'); } else { if (sc.filter(c => trophyText(c)).length >= 3) { sfx('err'); return toast('護照最多放 3 座獎盃，先取出一座'); } sc.push(id); sfx('pick'); } save(); render(); },
   trophy:id => { const t = cur(); t.trophy = t.trophy === id ? '' : id; sfx(t.trophy ? 'pick' : 'unselect'); save(); render(); toast(t.trophy ? '已掛上獎盃稱號' : '已取下獎盃稱號'); }, shop:() => openShop(), buy:id => buyItem(id), equip:id => equipItem(id), 'shop-tab':id => { sfx('tap'); openShop(id); }, mute:() => { gm().mute = !gm().mute; save(); render(); if (!gm().mute) sfx('select'); },
   'pick-frame':id => { pendingFrame = id; document.querySelectorAll('[data-a=pick-frame]').forEach(b => b.classList.toggle('on', b.dataset.id === id)); }, order:() => openOrder(),
   'ord-mv':(id, c) => { const o = window._ord, i = +id, j = i + +c; [o[i], o[j]] = [o[j], o[i]]; openOrder(o); },
