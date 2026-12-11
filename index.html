@@ -582,9 +582,10 @@ const THEME_ICON = { 今日最可愛:'🥰',今日最慵懶:'😪',今日最會�
 const ticon = t => THEME_ICON[t] || '🐢';
 /* 名人堂精選範例：該場沒有人參賽時顯示（宣傳用） */
 const HOF_DEMO = { d:[['pd1','夕陽下散步','gold'],['pd2','乖乖坐在手心','sakura'],['pd3','躲進毛巾裡睡覺','berry']], w:[['pw1','聖誕帽好看嗎','star'],['pw2','草地巡邏中','leaf'],['pw3','交到新朋友了','rainbow']] };
+const HOF_OWNER = 'c51da0f3-58ad-4798-b13f-64f73c895c28'; // 精選照片的主人（站長），可下載精選獎狀
 const isSeed = e => /^https:\/\/guiguilog\.github\.io\/hof\//.test(e.photo_path || '');
 function hofDemo(c){ const base = location.protocol === 'file:' ? 'hof/' : '/hof/';
-  const entries = HOF_DEMO[c.kind].map(([f, cap, fr], i) => ({ id:`${c.id}-hof${i}`, user_id:'hof', tortoise_name:'王西龜', species:'赫曼陸龜', caption:cap, lv:2, frame:fr, url:base + f + '.jpg', thumb:base + f + '_t.jpg' }));
+  const entries = HOF_DEMO[c.kind].map(([f, cap, fr], i) => ({ id:`${c.id}-hof${i}`, user_id:HOF_OWNER, tortoise_name:'王西龜', species:'赫曼陸龜', caption:cap, lv:2, frame:fr, url:base + f + '.jpg', thumb:base + f + '_t.jpg' }));
   return { entries, res:Object.fromEntries(entries.map((e, i) => [e.id, 3 - i])) }; }
 /* 節日特別賽：開始日期 → [名稱, 主題, 天數, 圖示] */
 const HOLIDAYS = { '2026-12-21':['聖誕節','最有聖誕氣氛',7,'🎄'], '2027-02-04':['春節','最有年味',7,'🧧'], '2027-04-01':['兒童節','最童心未泯',5,'🎈'], '2027-09-13':['中秋節','最佳賞月龜',5,'🥮'], '2027-10-28':['萬聖節','最佳變裝',5,'🎃'] };
@@ -650,11 +651,11 @@ async function passportImage(t){
 /* 獎狀：名人堂前三名本人，在作品掛榜期間（昨日賽／上週賽）可以下載 */
 function certInfo(cid, id){
   const c = [contestOf('d', -1), contestOf('w', -1)].find(x => x.id === cid), st = ccache[cid];
-  if (!c || !st?.loaded || st.isDemo) return null;
+  if (!c || !st?.loaded) return null;
   const r = ranked(c).find(x => x.e.id === id);
-  return r && r.v > 0 && r.rank <= 3 && r.e.user_id === API().me() ? { c, ...r } : null;
+  return r && r.v > 0 && r.rank <= 3 && r.e.user_id === API().me() ? { c, ...r, demo:!!st.isDemo } : null;
 }
-async function certImage({ c, e, v, rank }){
+async function certImage({ c, e, v, rank, demo }){
   const W = 1080, H = 1610, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
   const F = (w, z) => `${w} ${z}px "PingFang TC","Noto Sans TC","Microsoft JhengHei",serif`;
   const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect(X, Y, w, h, r); };
@@ -685,7 +686,7 @@ async function certImage({ c, e, v, rank }){
   const kind = c.kind === 'd' ? '每日快閃賽' : '每週主題賽', d = c.date.split('-').map(Number);
   x.fillStyle = '#3a2c1c'; x.font = F(900, 64); let nm = e.tortoise_name; while (x.measureText(nm).width > W - 200 && nm.length > 1) nm = nm.slice(0, -1); x.fillText(nm, W / 2, 1170);
   x.font = F(500, 30); x.fillStyle = '#3a2c1c99'; x.fillText(e.species || '', W / 2, 1222);
-  const body = `於龜龜日記${kind}「${c.theme}」中榮獲第${['', '一', '二', '三'][rank]}名（${v} 票），表現優異，特頒此狀，以資鼓勵。`;
+  const body = `於龜龜日記${kind}「${c.theme}」中榮獲第${['', '一', '二', '三'][rank]}名${demo ? '' : `（${v} 票）`}，表現優異，特頒此狀，以資鼓勵。`;
   x.fillStyle = '#3a2c1c'; x.font = F(600, 38); const lines = []; let ln = '';
   for (const ch of body) { if (x.measureText(ln + ch).width > W - 240) { lines.push(ln); ln = ''; } ln += ch; } lines.push(ln);
   lines.forEach((l, i) => x.fillText(l, W / 2, 1290 + i * 54));
