@@ -179,7 +179,7 @@ button,input,select{font:inherit;color:inherit}
 .pd.p1 .entry{box-shadow:0 0 0 3px #f6d26a,0 0 22px #f6d26a99}
 .ped{width:100%;margin-top:8px;border-radius:10px 10px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;color:#fff;text-shadow:0 1px 2px #0005}
 .ped small{font-weight:600;font-size:11px;opacity:.95}
-.p1 .ped{height:74px;font-size:26px;background:linear-gradient(#f6d26a,#c99419)}.p2 .ped{height:52px;font-size:20px;background:linear-gradient(#dfe3e8,#9aa1a9)}.p3 .ped{height:38px;font-size:18px;background:linear-gradient(#e0a878,#a8673a)}
+.p1 .ped{height:74px;font-size:26px;background:linear-gradient(#f6d26a,#c99419)}.p2 .ped{height:52px;font-size:20px;background:linear-gradient(#dfe3e8,#9aa1a9)}.p3 .ped{height:46px;font-size:18px;background:linear-gradient(#e0a878,#a8673a)}
 .pd .empty2{width:100%;aspect-ratio:4/5;border-radius:14px;border:2px dashed #ffffff60;display:grid;place-items:center;font-size:12px;color:#ffffffc0;text-align:center;padding:6px}
 .hofb{margin-top:0;border-radius:0 0 22px 22px}
 
@@ -579,6 +579,12 @@ const MEDAL = ['', '🥇', '🥈', '🥉'];
 const THEME_ICON = { 今日最可愛:'🥰',今日最慵懶:'😪',今日最會吃:'🥬',今日最好笑:'🤣',今日最上鏡:'📸',今日最無辜眼神:'🥺',今日最佳背影:'🐢',
   最可愛:'💕',最放鬆:'😌',最奇怪睡姿:'💤',最佳曬太陽:'☀️',最佳泡澡照:'🛁',最萌寶寶龜:'🍼',最霸氣:'😎',最有個性:'🎸',最佳吃播:'🍓',最佳探險家:'🧭',最佳造景:'🌿',最上鏡:'📸' };
 const ticon = t => THEME_ICON[t] || '🐢';
+/* 名人堂精選範例：該場沒有人參賽時顯示（宣傳用） */
+const HOF_DEMO = { d:[['pd1','夕陽下散步','gold'],['pd2','乖乖坐在手心','sakura'],['pd3','躲進毛巾裡睡覺','berry']], w:[['pw1','聖誕帽好看嗎','star'],['pw2','草地巡邏中','leaf'],['pw3','交到新朋友了','rainbow']] };
+const isSeed = e => /^https:\/\/guiguilog\.github\.io\/hof\//.test(e.photo_path || '');
+function hofDemo(c){ const base = location.protocol === 'file:' ? 'hof/' : '/hof/';
+  const entries = HOF_DEMO[c.kind].map(([f, cap, fr], i) => ({ id:`${c.id}-hof${i}`, user_id:'hof', tortoise_name:'王西龜', species:'赫曼陸龜', caption:cap, lv:2, frame:fr, url:base + f + '.jpg', thumb:base + f + '_t.jpg' }));
+  return { entries, res:Object.fromEntries(entries.map((e, i) => [e.id, 3 - i])) }; }
 /* 節日特別賽：開始日期 → [名稱, 主題, 天數, 圖示] */
 const HOLIDAYS = { '2026-12-21':['聖誕節','最有聖誕氣氛',7,'🎄'], '2027-02-04':['春節','最有年味',7,'🧧'], '2027-04-01':['兒童節','最童心未泯',5,'🎈'], '2027-09-13':['中秋節','最佳賞月龜',5,'🥮'], '2027-10-28':['萬聖節','最佳變裝',5,'🎃'] };
 const KIND_RANK = { h:3, w:2, d:1 };
@@ -724,7 +730,8 @@ async function loadContest(c, ended){
   const k = c.id; ccache[k] = { ...(ccache[k] || {}), loading:true };
   try {
     const api = API(), [entries, mine, res] = await Promise.all([api.list(k), api.myVotes(k), ended ? api.results(k) : Promise.resolve(null)]);
-    ccache[k] = { entries, mine, res, loaded:true };
+    const real = entries.filter(e => !isSeed(e));
+    ccache[k] = ended && !real.length && c.kind !== 'h' ? { ...hofDemo(c), mine:[], loaded:true, isDemo:true } : { entries:real, mine, res, loaded:true };
     if (ended && res) claimPrize(c, entries, res);
   } catch(e) { ccache[k] = { err:e.message || '載入失敗' }; }
   if (tab === 'arena') render();
@@ -747,7 +754,7 @@ function entryCard(e, c, st, ended){
   const own = e.user_id === API().me(), voted = st.mine.includes(e.id);
   return `<button class="entry${frCls(e.frame)}" data-a="c-view" data-id="${e.id}" data-c="${c.id}">
     <img src="${esc(e.thumb || e.url)}" alt="${esc(e.tortoise_name)}" loading="lazy" onerror="if(this.src!=='${esc(e.url)}')this.src='${esc(e.url)}'">
-    ${ended ? `<span class="vc">${st.res?.[e.id] ?? 0} 票</span>` : own ? '<span class="vc own">你的作品</span>' : voted ? '<span class="vc on">已投 ♥</span>' : ''}
+    ${ended ? `<span class="vc">${st.isDemo ? '精選' : (st.res?.[e.id] ?? 0) + ' 票'}</span>` : own ? '<span class="vc own">你的作品</span>' : voted ? '<span class="vc on">已投 ♥</span>' : ''}
     <span class="en2">${trophyTag(e.trophy) || ttlTag(e.title)}<b>${esc(e.tortoise_name)}</b><small>${esc(e.species || '')}${e.lv ? `・Lv.${e.lv}` : ''}</small></span></button>`;
 }
 function ranked(c){ const st = ccache[c.id], v = e => st.res?.[e.id] ?? 0;
@@ -758,15 +765,15 @@ function hallBlock(c){
   if (!st || (!st.loaded && !st.err)) { if (!st?.loading) loadContest(c, true); return head + '<p style="padding:20px 0;opacity:.8">載入中…</p></div>'; }
   if (st.err) return head + `<p style="padding:16px 0">無法載入：${esc(st.err)}</p></div>`;
   const all = ranked(c), top = all.filter(x => x.v > 0 && x.rank <= 3).slice(0, 3), rest = all.filter(x => !top.includes(x));
-  const slot = (x, i) => `<div class="pd p${i + 1}">${x ? `<span class="pcrown">${i ? MEDAL[i + 1] : '👑'}</span>${entryCard(x.e, c, st, true)}` : `<span class="pcrown" style="opacity:.4">${MEDAL[i + 1]}</span><div class="empty2">虛位以待</div>`}<div class="ped">${i + 1}<small>${x ? x.v + ' 票' : '—'}</small></div></div>`;
-  return head + `<div class="podium">${[1, 0, 2].map(i => slot(top[i], i)).join('')}</div></div>
-    <section class="panel hofb">${!all.length ? '<p class="empty">這場沒有人參賽</p>' : rest.length ? `<div class="ph"><h2 style="font-size:16px">其他參賽作品</h2><small style="color:var(--mut)">${all.length} 件作品</small></div><div class="egrid">${rest.map(x => entryCard(x.e, c, st, true)).join('')}</div>` : `<p class="hint" style="margin:0">共 ${all.length} 件作品，得票的前三名站上頒獎台 🎉</p>`}</section>`;
+  const slot = (x, i) => `<div class="pd p${i + 1}">${x ? `<span class="pcrown">${i ? MEDAL[i + 1] : '👑'}</span>${entryCard(x.e, c, st, true)}` : `<span class="pcrown" style="opacity:.4">${MEDAL[i + 1]}</span><div class="empty2">虛位以待</div>`}<div class="ped">${i + 1}<small>${x ? (st.isDemo ? '精選' : x.v + ' 票') : '—'}</small></div></div>`;
+  return head + (st.isDemo ? '<p style="margin:-6px 0 10px;font-size:12px;opacity:.85">🌟 精選範例・這場還沒有人參賽</p>' : '') + `<div class="podium">${[1, 0, 2].map(i => slot(top[i], i)).join('')}</div></div>
+    <section class="panel hofb">${!all.length ? '<p class="empty">這場沒有人參賽</p>' : rest.length ? `<div class="ph"><h2 style="font-size:16px">其他參賽作品</h2><small style="color:var(--mut)">${all.length} 件作品</small></div><div class="egrid">${rest.map(x => entryCard(x.e, c, st, true)).join('')}</div>` : (st.isDemo ? '<p class="hint" style="margin:0">快來參加今天的比賽，得票前三名就會站上這座頒獎台 🎉</p>' : `<p class="hint" style="margin:0">共 ${all.length} 件作品，得票的前三名站上頒獎台 🎉</p>`)}</section>`;
 }
 function champBanner(){
   const c = contestOf('d', -1), st = ccache[c.id];
   if (!st) { loadContest(c, true); return ''; } if (!st.loaded) return '';
   const w = ranked(c)[0]; if (!w || !w.v) return '';
-  return `<button class="champ" data-a="c-tab" data-id="h"><img src="${esc(w.e.thumb || w.e.url)}" alt="" onerror="this.src='${esc(w.e.url)}'"><div><small>👑 昨日「${c.theme}」冠軍</small><b>${esc(w.e.tortoise_name)}</b></div><em>🏆</em></button>`;
+  return `<button class="champ" data-a="c-tab" data-id="h"><img src="${esc(w.e.thumb || w.e.url)}" alt="" onerror="this.src='${esc(w.e.url)}'"><div><small>👑 昨日「${c.theme}」${st.isDemo ? '精選' : '冠軍'}</small><b>${esc(w.e.tortoise_name)}</b></div><em>🏆</em></button>`;
 }
 function viewContestBlock(c, ended){
   const st = ccache[c.id];
@@ -838,8 +845,8 @@ function openEntry(cid, id){
   openModal(`<div class="bigw${frCls(e.frame)}"><img class="big" src="${esc(e.url)}" alt=""></div>
     <h2 style="margin:12px 0 2px">${esc(e.tortoise_name)}</h2><div style="display:flex;flex-wrap:wrap;gap:0 6px">${trophyTag(e.trophy)}${ttlTag(e.title)}</div><p style="margin:0;color:var(--mut)">${esc(e.species || '')}${e.lv ? `・照護等級 Lv.${e.lv}` : ''}</p>
     ${e.caption ? `<p style="margin:8px 0 0">${esc(e.caption)}</p>` : ''}
-    ${ended ? `<p style="font-weight:800;font-size:20px;margin:10px 0 0">${st.res?.[e.id] ?? 0} 票</p>` : ''}
-    <div class="mbtns">${own && !ended ? `<button class="btn danger" data-a="c-withdraw" data-id="${e.id}" data-c="${cid}">撤回作品</button>` : !own ? `<button class="btn ghost" data-a="c-report" data-id="${e.id}" data-c="${cid}">檢舉</button>` : ''}
+    ${ended && !st.isDemo ? `<p style="font-weight:800;font-size:20px;margin:10px 0 0">${st.res?.[e.id] ?? 0} 票</p>` : ''}
+    <div class="mbtns">${own && !ended ? `<button class="btn danger" data-a="c-withdraw" data-id="${e.id}" data-c="${cid}">撤回作品</button>` : !own && !st.isDemo ? `<button class="btn ghost" data-a="c-report" data-id="${e.id}" data-c="${cid}">檢舉</button>` : ''}
       <button class="btn ghost" data-a="close">關閉</button>
       ${!ended && !own ? `<button class="btn ${voted ? 'ghost' : ''}" data-a="c-vote" data-id="${e.id}" data-c="${cid}">${voted ? '收回這票' : '♥ 投給牠'}</button>` : ''}</div>`);
 }
