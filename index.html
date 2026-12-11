@@ -157,7 +157,7 @@ button,input,select{font:inherit;color:inherit}
 @keyframes frShift{to{background-position:300% 0}}@keyframes frGlow{50%{box-shadow:0 0 14px 2px #a78bfa}}
 @media (prefers-reduced-motion:reduce){.fr{animation:none!important}}
 .avw{position:relative;flex:none;border-radius:50%;cursor:pointer}.avw.ring{padding:5px}.avw .avatar{border-width:2px}
-.acc{position:absolute;z-index:2;font-size:30px;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 2px #0005)}.acc.top{left:50%;top:-16px;transform:translateX(-50%) rotate(-8deg)}.acc.corner{right:-8px;top:-6px;transform:rotate(12deg)}
+.acs{position:absolute;z-index:2;font-size:30px;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 2px #0005)}.acs.top{left:50%;top:-16px;transform:translateX(-50%) rotate(-8deg)}.acs.corner{right:-8px;top:-6px;transform:rotate(12deg)}
 .ttl{display:inline-block;margin-top:6px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(90deg,#c0607d,#8a4fa0);box-shadow:0 1px 3px #0003;white-space:nowrap}
 .ttl.t2{background:linear-gradient(90deg,#3f8fd0,#5a5fc8)}.ttl.t3{color:#5a3d00;background:linear-gradient(115deg,#f6e27a,#fff3b0 40%,#e0b23e)}
 .en2 .ttl{margin:0 0 3px;align-self:flex-start;font-size:11px;padding:1px 8px}
@@ -353,7 +353,7 @@ const ACCS = { flower:['小花','🌼',30,'corner'], straw:['草帽','👒',40,'
 const ttlTag = k => TITLES[k] ? `<span class="ttl t${TITLES[k][2]}">${TITLES[k][0]}</span>` : '';
 function avatarHTML(t, extra = ''){
   const a = ACCS[t.acc], r = AFRAMES[t.aframe] ? ` ring fr-${t.aframe}` : '';
-  return `<div class="avw${r}" ${extra}><div class="avatar">${t.avatar ? `<img src="${t.avatar}" alt="">` : turtleSVG(t.species)}</div>${a ? `<span class="acc ${a[3]}">${a[1]}</span>` : ''}</div>`;
+  return `<div class="avw${r}" ${extra}><div class="avatar">${t.avatar ? `<img src="${t.avatar}" alt="">` : turtleSVG(t.species)}</div>${a ? `<span class="acs ${a[3]}">${a[1]}</span>` : ''}</div>`;
 }
 const SHOP = { frame:'相框', title:'稱號', aframe:'大頭貼框', acc:'配件' };
 let shopTab = 'frame';
@@ -412,13 +412,13 @@ function viewDiary(){
   <section class="panel"><div class="ph"><h2>每日任務</h2><small style="color:var(--mut)">每項 +10 經驗</small></div>
     <div class="care">${CARE.map(([k, l]) => { const lastC = careLog.filter(c => c.type === k).sort((a, b) => b.date.localeCompare(a.date))[0]; const done = lastC?.date === localDate(); return `<button data-a="care" data-id="${k}" style="${done ? 'border-color:var(--accent);color:var(--accent)' : ''}">${done ? '✓ ' : ''}${l}<small>${lastC ? daysAgo(lastC.date) : '尚無紀錄'}</small></button>`; }).join('')}</div>
     <div class="tasks"><span>新增測量紀錄（每天一次）<b>+15 經驗</b></span><span>照護等級會顯示在選美參賽作品上</span></div></section>
-  <section class="panel"><div class="ph"><h2>測量紀錄</h2><button class="btn" data-a="record">＋ 新增</button></div>
-    ${recs.length ? `<div class="rec head"><span>日期</span>${mo.map(k => `<span>${METRICS[k][0]} ${METRICS[k][1]}</span>`).join('')}</div>` + recs.map(r => `<div class="rec" data-a="record" data-id="${r.id}"><span>${r.date.replaceAll('-', '/')}</span>${mo.map(k => `<span>${+r[k] > 0 ? +r[k] : '-'}</span>`).join('')}</div>`).join('') : '<p class="empty">還沒有紀錄，按「新增」記下第一筆吧！</p>'}
-    <p class="hint">點一下紀錄可以編輯或刪除。每週第一次新增紀錄 +${GEM_RECORD} 💎。</p></section>
   <section class="panel"><div class="ph"><h2>🏆 獎盃櫃</h2><small style="color:var(--mut)">點獎盃掛在名字下</small></div>
     ${(() => { const names = state.tortoises.map(x => x.name), mine = gm().trophies.filter(x => x.tname === t.name || !names.includes(x.tname)).sort((a, b) => b.code.slice(2).localeCompare(a.code.slice(2)));
       return mine.length ? mine.map(x => `<button class="trow" data-a="trophy" data-id="${x.code}"><b>${MEDAL[x.code.slice(-1)]}</b><span>${trophyText(x.code).replace(/ \S+$/, '')}<br><small style="color:var(--mut);font-weight:400">${x.code[0] === 'w' ? '每週主題賽' : '每日快閃賽'} 第 ${x.code.slice(-1)} 名${x.tname !== t.name ? `・${esc(x.tname)}` : ''}</small></span>${t.trophy === x.code ? '<small>使用中</small>' : ''}</button>`).join('')
-        : '<p class="empty">還沒有獎盃。參加選美拿下每日或每週前三名，就能得到專屬獎盃！</p>'; })()}</section>`;
+        : '<p class="empty">還沒有獎盃。參加選美拿下每日或每週前三名，就能得到專屬獎盃！</p>'; })()}</section>
+  <section class="panel"><div class="ph"><h2>測量紀錄</h2><button class="btn" data-a="record">＋ 新增</button></div>
+    ${recs.length ? `<div class="rec head"><span>日期</span>${mo.map(k => `<span>${METRICS[k][0]} ${METRICS[k][1]}</span>`).join('')}</div>` + recs.map(r => `<div class="rec" data-a="record" data-id="${r.id}"><span>${r.date.replaceAll('-', '/')}</span>${mo.map(k => `<span>${+r[k] > 0 ? +r[k] : '-'}</span>`).join('')}</div>`).join('') : '<p class="empty">還沒有紀錄，按「新增」記下第一筆吧！</p>'}
+    <p class="hint">點一下紀錄可以編輯或刪除。每週第一次新增紀錄 +${GEM_RECORD} 💎。</p></section>`;
 }
 function drawChart(){
   const cv = $('#chart'); if (!cv) return; if (chart) { chart.destroy(); chart = null; }
@@ -633,7 +633,7 @@ function openShop(tabk){
   else if (shopTab === 'aframe') { note = `套在「${esc(t.name)}」的大頭貼外圈。`;
     list = Object.entries(AFRAMES).map(([k, p]) => item(k, g.aframes.includes(k), t.aframe === k, mini(` ring fr-${k}`), FRAMES[k][0], p)); }
   else { note = `讓「${esc(t.name)}」戴上配件，會出現在大頭貼上。`;
-    list = Object.entries(ACCS).map(([k, [l, e, p, pos]]) => item(k, g.accs.includes(k), t.acc === k, mini('', `<span class="acc ${pos}">${e}</span>`), l, p)); }
+    list = Object.entries(ACCS).map(([k, [l, e, p, pos]]) => item(k, g.accs.includes(k), t.acc === k, mini('', `<span class="acs ${pos}">${e}</span>`), l, p)); }
   openModal(`<h2>寶石商店　<span style="color:var(--gold)">💎 ${g.gems}</span></h2>${tabs}
     <p class="hint" style="margin-top:0">${note}${shopTab !== 'frame' && state.tortoises.length > 1 ? '（要套用到別隻龜，先在日記頁切換到牠）' : ''}</p>
     <div class="frlist">${list.join('')}</div>
@@ -716,7 +716,7 @@ function viewAccount(){
     <section class="panel acc"><h2>雲端帳號</h2>${cloud}</section>
     <section class="panel acc"><h2>備份</h2><p>目前資料大小約 ${kb} KB${localOK ? '' : '（⚠ 這個瀏覽器無法本機儲存，請記得匯出備份）'}。</p>
       <div class="row"><button class="btn ghost" data-a="export">匯出備份</button><button class="btn ghost" data-a="import">匯入備份</button></div></section>
-    <section class="panel acc"><h2>重置</h2><p class="hint" style="margin-top:0">清除這台裝置上的所有烏龜、紀錄和卡牌。</p><div class="row"><button class="btn danger" data-a="reset">清除全部資料</button></div></section>`;
+    <section class="panel acc"><h2>重置</h2><p class="hint" style="margin-top:0">清除這台裝置上的所有烏龜、紀錄和道具。</p><div class="row"><button class="btn danger" data-a="reset">清除全部資料</button></div></section>`;
 }
 async function auth(kind){
   const email = $('#a-mail').value.trim(), password = $('#a-pw').value;
