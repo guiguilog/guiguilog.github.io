@@ -59,6 +59,7 @@ button,input,select{font:inherit;color:inherit}
 .seg button{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px}
 .seg button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
 .chartbox{position:relative;height:220px}.empty{color:var(--mut);text-align:center;padding:30px 0;margin:0}
+.chnav{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:var(--mut)}.chnav input{flex:1;accent-color:var(--accent)}
 .chartbox .empty{position:absolute;inset:0;display:grid;place-items:center}
 .care{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .care button{min-height:64px;border-radius:14px;border:1px solid var(--line);background:transparent;cursor:pointer;padding:6px 2px;font-size:14px;font-weight:700}
@@ -414,7 +415,7 @@ let askYes, askNo;
 function ask(msg, yes, onYes, no = '取消', onNo){ askYes = onYes; askNo = onNo; openModal(`<p style="margin:0 0 16px">${esc(msg)}</p><div class="mbtns"><button class="btn ghost" data-a="ask-no">${esc(no)}</button><button class="btn" data-a="ask-yes">${esc(yes)}</button></div>`); }
 
 /* ---------- 日記 ---------- */
-let tab = 'diary', metric = null, range = 10, chart = null;
+let tab = 'diary', metric = null, range = 5, chart = null, chOff = 0;
 const stat = (k, v) => `<div class="stat"><span>${METRICS[k][0]}</span>${+v > 0 ? `<b>${+v}</b><small>${METRICS[k][1]}</small>` : '<b>-</b>'}</div>`;
 function viewDiary(){
   const t = cur(), recs = sortedRecs(t.id), last = recs[0] || {}, careLog = state.care[t.id], mo = morder(); metric ??= mo[0];
@@ -428,8 +429,8 @@ function viewDiary(){
   <section class="stats">${mo.map(k => stat(k, last[k])).join('')}</section>
   <section class="panel"><div class="ph"><h2>成長曲線</h2><button class="btn ghost" data-a="order" style="min-height:36px;padding:0 12px;font-size:14px">調整順序</button></div>
     <div class="seg">${mo.map(k => `<button class="${k === metric ? 'on' : ''}" data-a="metric" data-id="${k}">${METRICS[k][0]}</button>`).join('')}</div>
-    <div class="seg">${[5,10,15,30,'all'].map(r => `<button class="${r === range ? 'on' : ''}" data-a="range" data-id="${r}">${r === 'all' ? '全部' : '近' + r + '筆'}</button>`).join('')}</div>
-    <div class="chartbox"><canvas id="chart"></canvas><p class="empty" id="chart-empty" hidden>還沒有${METRICS[metric][0]}資料</p></div></section>
+    <div class="seg">${[5,15,'all'].map(r => `<button class="${r === range ? 'on' : ''}" data-a="range" data-id="${r}">${r === 'all' ? '全部' : '近' + r + '筆'}</button>`).join('')}</div>
+    <div class="chartbox"><canvas id="chart" style="touch-action:pan-y"></canvas><p class="empty" id="chart-empty" hidden>還沒有${METRICS[metric][0]}資料</p></div><div id="ch-nav"></div></section>
   <section class="panel"><div class="ph"><h2>每日任務</h2><small style="color:var(--mut)">每項 +10 經驗</small></div>
     <div class="care">${CARE.map(([k, l]) => { const lastC = careLog.filter(c => c.type === k).sort((a, b) => b.date.localeCompare(a.date))[0]; const done = lastC?.date === localDate(); return `<button data-a="care" data-id="${k}" style="${done ? 'border-color:var(--accent);color:var(--accent)' : ''}">${done ? '✓ ' : ''}${l}<small>${lastC ? daysAgo(lastC.date) : '尚無紀錄'}</small></button>`; }).join('')}</div>
     <div class="tasks"><span>新增測量紀錄（每天一次）<b>+15 經驗</b></span><span>照護等級會顯示在選美參賽作品上</span></div></section>
@@ -442,16 +443,40 @@ function viewDiary(){
     ${recs.length ? `<div class="rec head"><span>日期</span>${mo.map(k => `<span>${METRICS[k][0]} ${METRICS[k][1]}</span>`).join('')}</div>` + recs.map(r => `<div class="rec" data-a="record" data-id="${r.id}"><span>${r.date.replaceAll('-', '/')}</span>${mo.map(k => `<span>${+r[k] > 0 ? +r[k] : '-'}</span>`).join('')}</div>`).join('') : '<p class="empty">還沒有紀錄，按「新增」記下第一筆吧！</p>'}
     <p class="hint">點一下紀錄可以編輯或刪除。每週第一次新增紀錄 +${GEM_RECORD} 💎。</p></section>`;
 }
+function chartWindow(){
+  const all = sortedRecs(cur().id).reverse().filter(r => +r[metric] > 0);
+  if (range === 'all') return { all, pts:all, max:0 };
+  const max = Math.max(0, all.length - range); chOff = Math.min(Math.max(0, chOff), max);
+  return { all, pts:all.slice(all.length - range - chOff, all.length - chOff), max };
+}
+function chartNav(w){
+  const nav = $('#ch-nav'); if (!nav) return;
+  if (!w.max || !w.pts.length) { nav.innerHTML = ''; return; }
+  const a = w.pts[0].date.replaceAll('-', '/'), b = w.pts.at(-1).date.replaceAll('-', '/');
+  nav.innerHTML = `<div class="chnav"><span>較早</span><input type="range" id="ch-rng" min="0" max="${w.max}" value="${w.max - chOff}" aria-label="選擇顯示範圍"><span>最新</span></div><p class="hint" style="margin:2px 0 0;text-align:center">${a} ～ ${b}・左右滑動圖表或拉桿看其他時間</p>`;
+  $('#ch-rng').oninput = e => { chOff = w.max - +e.target.value; updateChart(); };
+}
+function updateChart(){
+  if (!chart) return drawChart(); const w = chartWindow();
+  chart.data.labels = w.pts.map(r => r.date.slice(2).replaceAll('-', '/')); chart.data.datasets[0].data = w.pts.map(r => +r[metric]); chart._pts = w.pts;
+  chart.update('none'); const r = $('#ch-rng'); if (r) { r.value = w.max - chOff; const h = r.parentNode.nextElementSibling; if (h) h.textContent = `${w.pts[0].date.replaceAll('-', '/')} ～ ${w.pts.at(-1).date.replaceAll('-', '/')}・左右滑動圖表或拉桿看其他時間`; }
+}
 function drawChart(){
   const cv = $('#chart'); if (!cv) return; if (chart) { chart.destroy(); chart = null; }
-  let pts = sortedRecs(cur().id).reverse().filter(r => +r[metric] > 0); if (range !== 'all') pts = pts.slice(-range);
-  const em = $('#chart-empty'); if (!pts.length || !window.Chart) { em.hidden = false; if (!window.Chart) em.textContent = '圖表元件載入失敗，請檢查網路'; return; }
+  const w = chartWindow(), pts = w.pts;
+  const em = $('#chart-empty'); if (!pts.length || !window.Chart) { em.hidden = false; if (!window.Chart) em.textContent = '圖表元件載入失敗，請檢查網路'; chartNav(w); return; }
   const c = THEMES[cur().theme][1], dark = matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark';
   const tick = dark ? '#a8998a' : '#7d6d5e', grid = dark ? '#3a3128' : '#eee4d8';
   chart = new Chart(cv, { type:'line', data:{ labels:pts.map(r => r.date.slice(2).replaceAll('-', '/')), datasets:[{ data:pts.map(r => +r[metric]), borderColor:c, backgroundColor:c + '33', fill:true, tension:.3, pointRadius:4, pointHoverRadius:7, pointBackgroundColor:c }] },
     options:{ responsive:true, maintainAspectRatio:false, interaction:{ mode:'nearest', intersect:false },
-      plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ title:i => pts[i[0].dataIndex].date.replaceAll('-', '/'), label:i => `${METRICS[metric][0]} ${i.parsed.y} ${METRICS[metric][1]}` } } },
+      plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ title:i => chart._pts[i[0].dataIndex].date.replaceAll('-', '/'), label:i => `${METRICS[metric][0]} ${i.parsed.y} ${METRICS[metric][1]}` } } },
       scales:{ x:{ ticks:{ color:tick, maxRotation:0, autoSkip:true, maxTicksLimit:5 }, grid:{ display:false } }, y:{ ticks:{ color:tick }, grid:{ color:grid } } } } });
+  chart._pts = pts; chartNav(w);
+  // 左右拖曳圖表：往右拖看較早的紀錄
+  if (w.max) { let sx = null, so = 0;
+    cv.onpointerdown = e => { sx = e.clientX; so = chOff; };
+    cv.onpointermove = e => { if (sx === null) return; const step = cv.clientWidth / range, d = Math.round((e.clientX - sx) / step); if (Math.abs(e.clientX - sx) > 8) chart.tooltip?.setActiveElements([], { x:0, y:0 }); if (so + d !== chOff) { chOff = so + d; updateChart(); } };
+    cv.onpointerup = cv.onpointercancel = cv.onpointerleave = () => { sx = null; }; }
 }
 function openRecord(id){
   const t = cur(), r = id ? state.records[t.id].find(x => x.id === id) : { date:localDate() };
@@ -852,14 +877,14 @@ function render(){
   if (tab === 'diary') drawChart();
 }
 const ACT = {
-  switch:id => { state.activeId = id; sfx('flip'); save(); render(); }, tortoise:id => openTortoise(id), record:id => openRecord(id), 'save-record':id => saveRecord(id),
+  switch:id => { state.activeId = id; chOff = 0; sfx('flip'); save(); render(); }, tortoise:id => openTortoise(id), record:id => openRecord(id), 'save-record':id => saveRecord(id),
   'del-record':id => ask('確定刪除這筆紀錄？', '刪除', () => { const t = cur(); state.records[t.id] = state.records[t.id].filter(r => r.id !== id); save(); closeModal(); render(); }),
-  metric:id => { metric = id; sfx('select'); render(); }, 'share-pass':() => sharePassport(), 'pick-show':() => openShowPicker(), 'cab-open':() => { cabOpen = !cabOpen; sfx('tap'); render(); },
+  metric:id => { metric = id; chOff = 0; sfx('select'); render(); }, 'share-pass':() => sharePassport(), 'pick-show':() => openShowPicker(), 'cab-open':() => { cabOpen = !cabOpen; sfx('tap'); render(); },
   showcase:id => { const t = cur(), sc = (t.showcase ||= []), i = sc.indexOf(id); if (i >= 0) { sc.splice(i, 1); sfx('unselect'); } else { if (sc.filter(c => trophyText(c)).length >= 3) { sfx('err'); return toast('護照最多放 3 座獎盃，先取出一座'); } sc.push(id); sfx('pick'); } save(); render(); if (!$('#modal').classList.contains('hidden')) openShowPicker(); },
   trophy:id => { const t = cur(); t.trophy = t.trophy === id ? '' : id; sfx(t.trophy ? 'pick' : 'unselect'); save(); render(); toast(t.trophy ? '已掛上獎盃稱號' : '已取下獎盃稱號'); }, shop:() => openShop(), buy:id => buyItem(id), equip:id => equipItem(id), 'shop-tab':id => { sfx('tap'); openShop(id); }, mute:() => { gm().mute = !gm().mute; save(); render(); if (!gm().mute) sfx('select'); },
   'pick-frame':id => { pendingFrame = id; document.querySelectorAll('[data-a=pick-frame]').forEach(b => b.classList.toggle('on', b.dataset.id === id)); }, order:() => openOrder(),
   'ord-mv':(id, c) => { const o = window._ord, i = +id, j = i + +c; [o[i], o[j]] = [o[j], o[i]]; openOrder(o); },
-  'ord-save':() => { sfx('save'); state.metricOrder = [...window._ord]; metric = state.metricOrder[0]; save(); closeModal(); render(); toast('已更新順序'); }, range:id => { range = id === 'all' ? 'all' : +id; sfx('select'); render(); }, care:id => logCare(id),
+  'ord-save':() => { sfx('save'); state.metricOrder = [...window._ord]; metric = state.metricOrder[0]; save(); closeModal(); render(); toast('已更新順序'); }, range:id => { range = id === 'all' ? 'all' : +id; chOff = 0; sfx('select'); render(); }, care:id => logCare(id),
   swatch:id => { window._editT.theme = id; document.querySelectorAll('.swatch button').forEach(b => b.classList.toggle('on', b.dataset.id === id)); },
   'save-tortoise':() => saveTortoise(),
   'del-tortoise':id => ask('確定刪除這隻烏龜和牠的所有紀錄？', '刪除', () => { state.tortoises = state.tortoises.filter(t => t.id !== id); delete state.records[id]; delete state.care[id]; state.activeId = state.tortoises[0].id; save(); closeModal(); render(); }),
