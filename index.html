@@ -142,18 +142,25 @@ button,input,select{font:inherit;color:inherit}
 .big{width:100%;max-height:60vh;object-fit:contain;border-radius:14px;background:#0001}
 .eprev{width:96px;height:96px;border-radius:12px;border:1px dashed var(--line);display:grid;place-items:center;font-size:12px;color:var(--mut);overflow:hidden;position:relative}
 .eprev img{width:100%;height:100%;object-fit:cover}
-.fr{padding:7px;box-shadow:inset 0 0 0 1px #0002}.fr>img{border-radius:10px}.entry.fr .en2{left:7px;right:7px;bottom:7px;border-radius:0 0 10px 10px}
-.bigw{border-radius:16px}.bigw.fr{padding:10px}.bigw .big{display:block;margin:0 auto}
-.fr-wood{background:repeating-linear-gradient(100deg,#7a4a22 0 5px,#a0703c 5px 9px,#8b5a2b 9px 14px)}
-.fr-leaf{background:radial-gradient(circle at 30% 30%,#9ccc65 0 3px,transparent 4px) 0 0/14px 14px,radial-gradient(circle at 70% 70%,#cfe8a9 0 2px,transparent 3px) 0 0/14px 14px,#4f8a3c}
-.fr-sakura{background:radial-gradient(circle,#fff 0 2px,transparent 3px) 0 0/12px 12px,radial-gradient(circle,#ffd1e0 0 2px,transparent 3px) 6px 6px/12px 12px,#f08cb0}
-.fr-star{background:radial-gradient(circle,#fff 0 1px,transparent 2px) 0 0/11px 13px,radial-gradient(circle,#ffe58a 0 1.5px,transparent 2.5px) 5px 7px/17px 15px,linear-gradient(160deg,#1d2a5a,#4a2f7a)}
-.fr-gold{background:linear-gradient(135deg,#f6e27a,#c9952b 25%,#fff3b0 50%,#b8831f 75%,#f6e27a);box-shadow:inset 0 0 0 2px #fff8,0 0 10px #d3a12a80}
+.fr{position:relative;padding:9px;--o1:'';--o2:''}.fr>img{border-radius:9px;box-shadow:0 0 0 2px #fff9}.entry.fr .en2{left:9px;right:9px;bottom:9px;border-radius:0 0 9px 9px}
+.fr::before,.fr::after{position:absolute;z-index:3;font-size:22px;line-height:1;pointer-events:none;filter:drop-shadow(0 1px 2px #0006)}
+.fr::before{content:var(--o1);left:-1px;top:-3px}.fr::after{content:var(--o2);right:-1px;bottom:-3px}.medal .fr::before{display:none}
+.bigw{position:relative;border-radius:18px}.bigw.fr{padding:12px}.bigw.fr::before,.bigw.fr::after{font-size:30px}.bigw .big{display:block;margin:0 auto}
+.fr-wood{--o1:'🍄';--o2:'🌰';background:repeating-linear-gradient(100deg,#6b3f1d 0 4px,#9a6634 4px 9px,#7d4b24 9px 13px,#a8743d 13px 16px);box-shadow:inset 0 0 0 2px #4a2a10}
+.fr-leaf{--o1:'🌿';--o2:'🍀';background:radial-gradient(ellipse 5px 3px at 50% 50%,#c5e89a 95%,transparent) 0 0/16px 12px,radial-gradient(ellipse 4px 2px at 50% 50%,#2f6e2a 95%,transparent) 8px 6px/16px 12px,linear-gradient(160deg,#7cc456,#3f8a35)}
+.fr-sakura{--o1:'🌸';--o2:'🌸';background:radial-gradient(circle,#fff 0 2.5px,transparent 3.5px) 0 0/14px 14px,radial-gradient(circle,#ffe3ee 0 2px,transparent 3px) 7px 7px/14px 14px,linear-gradient(135deg,#ffc2d6,#f27ca6)}
+.fr-ocean{--o1:'🐚';--o2:'🐠';background:radial-gradient(circle at 50% 100%,transparent 5px,#ffffff70 6px 7px,transparent 8px) 0 0/16px 10px,linear-gradient(180deg,#7fd6ea,#2b7fc0);animation:frShift 6s linear infinite}
+.fr-berry{--o1:'🍓';--o2:'🍓';background:repeating-linear-gradient(0deg,#e8475a99 0 6px,transparent 6px 12px),repeating-linear-gradient(90deg,#e8475a99 0 6px,transparent 6px 12px),#fff}
+.fr-star{--o1:'🌙';--o2:'✨';background:radial-gradient(circle,#fff 0 1px,transparent 2px) 0 0/11px 13px,radial-gradient(circle,#ffe58a 0 1.6px,transparent 2.6px) 5px 7px/17px 15px,linear-gradient(160deg,#141c45,#4b2a80 60%,#7a3a8f);animation:frGlow 2.4s ease-in-out infinite}
+.fr-rainbow{--o1:'🌈';--o2:'☁️';background:linear-gradient(90deg,#ff6b6b,#ffb84d,#ffe66d,#6bd68c,#5ab0ff,#a782ff,#ff6b6b) 0 0/300% 100%;animation:frShift 5s linear infinite}
+.fr-gold{--o1:'👑';--o2:'💎';background:linear-gradient(115deg,#b8831f,#f6e27a 20%,#fffbe0 28%,#e0b23e 36%,#9a6a12 55%,#f6e27a 75%,#b8831f) 0 0/300% 100%;animation:frShift 4s linear infinite;box-shadow:inset 0 0 0 2px #fff6,0 0 12px #e0b23e90}
+@keyframes frShift{to{background-position:300% 0}}@keyframes frGlow{50%{box-shadow:0 0 14px 2px #a78bfa}}
+@media (prefers-reduced-motion:reduce){.fr{animation:none!important}}
 .gembtn{min-height:36px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);font-weight:800;color:var(--gold);cursor:pointer}
 .frlist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0}
 .frit{border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center;background:transparent;cursor:pointer;font:inherit;color:inherit}
 .frit.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
-.frit .sw{height:64px;border-radius:10px;display:grid;place-items:center}.frit .sw i{width:100%;height:100%;border-radius:6px;background:light-dark(#eee4d8,#2a241e);display:block}
+.frit .sw{height:96px;border-radius:12px;display:grid;margin-bottom:6px}.frit .sw i{border-radius:8px;background:light-dark(#f3ece2,#2a241e);display:grid;place-items:center;overflow:hidden}.frit .sw svg{width:78%;height:auto}
 .frit small{display:block;color:var(--mut)}.eprev small{position:absolute;bottom:2px;right:4px;background:#000a;color:#fff;border-radius:4px;padding:0 4px}
 </style>
 <style>
@@ -327,7 +334,7 @@ const sortedRecs = id => [...state.records[id]].sort((a, b) => b.date.localeComp
 const gm = () => { const g = state.game ??= {}; g.gems ??= 30; g.rewards ??= {}; g.frames ??= ['none']; return g; };
 function reward(key, n, why){ const g = gm(); if (g.rewards[key] || n <= 0) return false; g.rewards[key] = 1; g.gems += n; setTimeout(() => toast(`${why}　+${n} 💎`), 300); return true; }
 /* 相框：畫在照片外圍的邊框，不蓋住照片 */
-const FRAMES = { none:['無框',0], wood:['木紋',30], leaf:['葉子',60], sakura:['粉紅花',100], star:['星空',150], gold:['金框',250] };
+const FRAMES = { none:['無框',0], wood:['森林木框',30], leaf:['青草地',50], sakura:['櫻花季',80], ocean:['海洋',100], berry:['草莓甜心',120], star:['星空夜',180], rainbow:['彩虹',250], gold:['皇家金框',350] };
 const frCls = f => f && f !== 'none' && FRAMES[f] ? ` fr fr-${f}` : '';
 /* 比賽獎勵：名次（每日／每週）與每票 */
 const PRIZE = { d:[30,20,10], w:[100,60,40] }, PER_VOTE = 1, GEM_ENTER = 5, GEM_VOTED = 3, GEM_RECORD = 10;
@@ -578,7 +585,7 @@ function openShop(){
   openModal(`<h2>相框商店　<span style="color:var(--gold)">💎 ${g.gems}</span></h2>
     <p class="hint" style="margin-top:0">相框畫在照片外圍，不會蓋到照片。買了永久擁有，投稿時可以選用。</p>
     <div class="frlist">${Object.entries(FRAMES).filter(([k]) => k !== 'none').map(([k, [l, p]]) => { const own = g.frames.includes(k);
-      return `<button class="frit" data-a="${own ? 'noop' : 'buy'}" data-id="${k}"><div class="sw${frCls(k)}"><i></i></div><b>${l}</b><small>${own ? '已擁有' : `💎 ${p}`}</small></button>`; }).join('')}</div>
+      return `<button class="frit" data-a="${own ? 'noop' : 'buy'}" data-id="${k}"><div class="sw${frCls(k)}"><i>${turtleSVG('赫曼陸龜')}</i></div><b>${l}</b><small>${own ? '已擁有' : `💎 ${p}`}</small></button>`; }).join('')}</div>
     <details><summary style="cursor:pointer;color:var(--mut);font-size:14px">怎麼賺寶石？</summary><p class="hint">每週第一筆測量紀錄 +${GEM_RECORD}；每場投稿 +${GEM_ENTER}；投完 ${VOTES_PER} 票 +${GEM_VOTED}；比賽結束後每得 1 票 +${PER_VOTE}；每日賽前三名 +${PRIZE.d.join('/+')}；每週賽前三名 +${PRIZE.w.join('/+')}（名次獎勵在名人堂結算，請在比賽結束後一週內回來看看）。</p></details>
     <div class="mbtns"><button class="btn ghost" data-a="close">關閉</button></div>`);
 }
@@ -614,7 +621,7 @@ function openEnter(){
     <div class="ph" style="margin:4px 0 10px"><div id="e-prev" class="eprev">還沒選照片</div><label class="btn ghost" style="display:inline-flex;align-items:center">選擇照片<input type="file" accept="image/*" id="e-file" hidden></label></div>
     <label class="f">一句話介紹（選填）<input id="e-cap" maxlength="40" placeholder="例如：剛泡完澡，一臉滿足"></label>
     <div style="font-size:14px;margin-bottom:6px">相框 <small style="color:var(--mut)">（到 💎 商店買更多）</small></div>
-    <div class="frlist" style="grid-template-columns:repeat(3,minmax(0,1fr))">${gm().frames.filter(k => FRAMES[k]).map(k => `<button class="frit ${k === pendingFrame ? 'on' : ''}" data-a="pick-frame" data-id="${k}"><div class="sw${frCls(k)}" style="height:44px"><i></i></div><small>${FRAMES[k][0]}</small></button>`).join('')}</div>
+    <div class="frlist" style="grid-template-columns:repeat(3,minmax(0,1fr))">${gm().frames.filter(k => FRAMES[k]).map(k => `<button class="frit ${k === pendingFrame ? 'on' : ''}" data-a="pick-frame" data-id="${k}"><div class="sw${frCls(k)}" style="height:56px"><i>${turtleSVG('赫曼陸龜')}</i></div><small>${FRAMES[k][0]}</small></button>`).join('')}</div>
     <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-bottom:12px"><input type="checkbox" id="e-ok" style="width:20px;height:20px;flex:none">這是我自己拍的照片，主角是龜，沒有拍到其他人的臉或個人資料。</label>
     <p class="hint" style="margin-top:0">照片會壓縮後公開給所有使用者看，每場比賽只能投稿一次，結束前可以撤回。</p>
     <div class="mbtns"><button class="btn ghost" data-a="close">取消</button><button class="btn" data-a="c-submit" id="e-go">送出參賽</button></div>`);
