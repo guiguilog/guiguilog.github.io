@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>龜龜日記</title>
+<meta name="claude:search" content="龜龜日記是陸龜成長紀錄網頁 App，可記錄體重、背甲、腹甲並畫出成長曲線，還有照護打卡。內建卡牌小遊戲龜龜競技場，用剪刀石頭布減一玩法和電腦對戰、抽卡、收集陸龜卡。溫暖的龜殼色系、手機優先的介面，類似寵物紀錄 App 加上收集卡牌遊戲。">
+<meta name="theme-color" content="#8a6a4f">
+<style>
+/* VOICE 溫暖、親切，像寵物手帳
+   IDEA 龜殼紋的飼養手帳＋收藏卡冊
+   PICTURE 成長曲線與卡牌本身就是主角
+   COLOUR 奶茶殼色為主（可換主題），苔綠輔助，琥珀點綴；TYPE 圓潤無襯線
+   LAYOUT 手機單欄，底部分頁 */
+:root{color-scheme:light dark;--bg:light-dark(#f6f1ea,#16130f);--card:light-dark(#fffdf9,#221d18);--ink:light-dark(#2b221a,#f1e8dc);--mut:light-dark(#7d6d5e,#a8998a);--line:light-dark(#e6dccf,#3a3128);--accent:#8a6a4f;--gold:#d39b2a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "PingFang TC","Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{margin:0;line-height:1.15}h2{font-size:18px}
+button,input,select{font:inherit;color:inherit}
+.btn{min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}.btn.danger{background:#c0483b}.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.chip:focus-visible,.tile:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="tort" viewBox="0 0 120 80">
+  <ellipse cx="60" cy="72" rx="46" ry="6" fill="#000" opacity=".12"/>
+  <ellipse cx="22" cy="56" rx="11" ry="9" fill="#9bb070"/><ellipse cx="40" cy="64" rx="8" ry="7" fill="#8aa262"/><ellipse cx="82" cy="64" rx="8" ry="7" fill="#8aa262"/>
+  <ellipse cx="104" cy="50" rx="13" ry="11" fill="#a6bb7b"/><circle cx="108" cy="47" r="2" fill="#2b221a"/>
+  <path d="M18 58 Q22 14 60 12 Q98 14 100 58 Z" fill="#b5844f"/>
+  <path d="M18 58 Q22 14 60 12 Q98 14 100 58" fill="none" stroke="#7a5430" stroke-width="3"/>
+  <path d="M48 24 L72 24 L78 40 L60 50 L42 40 Z" fill="#cfa06a" stroke="#7a5430" stroke-width="2.5"/>
+  <path d="M42 40 L28 50 M78 40 L92 50 M48 24 L38 18 M72 24 L82 18 M60 50 L60 58" stroke="#7a5430" stroke-width="2.5"/>
+  <path d="M30 30 Q45 18 60 17" stroke="#fff" stroke-width="3" opacity=".35" fill="none" stroke-linecap="round"/>
+ </symbol>
+</svg>
+
+<style>
+#app{max-width:520px;margin:0 auto;padding:0 14px calc(92px + env(safe-area-inset-bottom))}
+.hero{margin:0 -14px;padding:16px 18px 22px;background:var(--accent);color:#fff;border-radius:0 0 26px 26px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-40px;top:-30px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,#ffffff2a,transparent 70%)}
+.tsel{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
+.chip{flex:none;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid #ffffff66;background:#ffffff1f;color:#fff;cursor:pointer}
+.chip.on{background:#fff;color:var(--accent);font-weight:700}
+.hrow{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+.avatar{width:76px;height:76px;flex:none;border-radius:50%;background:#fff;border:3px solid #ffffffaa;overflow:hidden;display:grid;place-items:center;cursor:pointer}
+.avatar img{width:100%;height:100%;object-fit:cover}.avatar svg{width:62px;height:42px}
+.hero h1{font-size:28px}.hero p{margin:4px 0 0;opacity:.9}
+.icon{margin-left:auto;width:44px;height:44px;border-radius:12px;border:0;background:#ffffff26;color:#fff;cursor:pointer;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:-14px 4px 0;position:relative;z-index:2}
+.stat{background:var(--card);border-radius:16px;padding:12px 8px;text-align:center;box-shadow:0 4px 14px #0000001a}
+.stat span{display:block;font-size:13px;color:var(--mut)}.stat b{font-size:26px;font-variant-numeric:tabular-nums}.stat small{margin-left:2px;color:var(--mut);font-size:13px}
+.panel{background:var(--card);border-radius:18px;padding:16px;margin-top:14px;border:1px solid var(--line)}
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.seg button{min-height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px}
+.seg button.on{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.chartbox{position:relative;height:220px}.empty{color:var(--mut);text-align:center;padding:30px 0;margin:0}
+.chartbox .empty{position:absolute;inset:0;display:grid;place-items:center}
+.care{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.care button{min-height:64px;border-radius:14px;border:1px solid var(--line);background:transparent;cursor:pointer;padding:6px 2px;font-size:14px;font-weight:700}
+.care small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.rec{display:grid;grid-template-columns:7.2em repeat(3,minmax(0,1fr));gap:4px;align-items:center;padding:12px 6px;border-top:1px solid var(--line);cursor:pointer;font-variant-numeric:tabular-nums;text-align:right}
+.rec:first-of-type{border-top:0}.rec span:first-child{text-align:left;white-space:nowrap}.rec.head{cursor:default;color:var(--mut);font-size:13px;padding-top:0}
+.rec:not(.head):hover{background:light-dark(#f6efe6,#2a241e)}
+.hint{color:var(--mut);font-size:14px;margin:10px 0 0}
+</style>
+
+<div id="app"><main id="view"><p class="empty">載入中…</p></main></div>
+
+<style>
+#tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:20}
+#tabs div{display:flex;width:100%;max-width:520px}
+#tabs button{flex:1;min-height:62px;border:0;background:none;cursor:pointer;color:var(--mut);font-size:15px;font-weight:700}
+#tabs button.on{color:var(--accent);box-shadow:inset 0 3px 0 var(--accent)}
+</style>
+<nav id="tabs"><div>
+ <button data-tab="diary">日記</button><button data-tab="arena">選美</button><button data-tab="account">帳號</button>
+</div></nav>
+
+<style>
+.atop{display:flex;justify-content:space-between;align-items:center;padding:18px 2px 4px}
+.gems{font-size:22px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.tile{min-height:74px;border-radius:16px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;font-size:16px;text-align:left;padding:12px 14px}
+.tile small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.npc{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.npc:first-of-type{border-top:0}
+.npc div{flex:1}.npc small{color:var(--mut);font-size:13px;display:block}
+.banner{margin-top:12px;padding:14px;border-radius:16px;background:light-dark(#fbefd4,#3a2f17);display:flex;align-items:center;gap:10px;justify-content:space-between}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.card{position:relative;aspect-ratio:5/7;border-radius:12px;padding:6px;display:flex;flex-direction:column;cursor:pointer;color:#2b221a;border:3px solid var(--rc);background:linear-gradient(160deg,#fff,var(--rb));box-shadow:0 3px 8px #00000022;transition:transform .15s;font-size:12px;user-select:none}
+.card.sel{transform:translateY(-6px);box-shadow:0 0 0 3px var(--accent),0 8px 16px #0003}
+.card .ct{display:flex;justify-content:space-between;font-weight:700}
+.card .ca{flex:1;display:grid;place-items:center;overflow:hidden;border-radius:8px;margin:4px 0;background:#ffffff88}
+.card .ca img{width:100%;height:100%;object-fit:cover}.card .ca svg{width:88%;height:70%}.card .ca svg.crown{width:30%;height:auto}
+.card .cn{font-weight:800;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .ce{text-align:center;font-size:18px;line-height:1.2}
+.card .tag{position:absolute;left:6px;top:24px;background:var(--accent);color:#fff;border-radius:6px;padding:0 5px;font-size:11px}
+.r-bronze{--rc:#b07445;--rb:#efd2b6}.r-bronze .ca{background:radial-gradient(circle at 50% 80%,#f3e2cc,#e8cfb0)}
+.r-silver{--rc:#9a9fa6;--rb:#e3e5e8;border-color:transparent;background:linear-gradient(160deg,#fff,#e6e9ed) padding-box,linear-gradient(135deg,#7d848c,#f4f6f8 45%,#9aa1a9 60%,#eef1f4) border-box}
+.r-silver .ca{background:radial-gradient(circle at 50% 30%,#fff,#d9dee4 75%)}
+.r-gold{--rc:#d3a12a;--rb:#f8e3a8;border-color:transparent;background:linear-gradient(160deg,#fffaf0,#f8e3a8) padding-box,linear-gradient(135deg,#a8760c,#ffe89a 35%,#c99417 55%,#fff1b8 75%,#a8760c) border-box;box-shadow:0 0 10px #e8b93a88,0 3px 8px #0003}
+.r-gold .ca{background:repeating-conic-gradient(from 0deg at 50% 62%,#fff4cf 0 9deg,#ffe08a 9deg 18deg)}
+.r-platinum{--rc:#8fa7c4;--rb:#dfe8f3;border-color:transparent;background:linear-gradient(160deg,#fff,#e9efff) padding-box,linear-gradient(120deg,#ff9ad5,#9ad0ff,#b6ffb0,#ffe58a,#c7a6ff,#ff9ad5) border-box;background-size:auto,300% 300%;animation:holo 4s linear infinite;box-shadow:0 0 14px #b9a6ff99,0 3px 8px #0003}
+.r-platinum .ca{background:radial-gradient(circle at 30% 20%,#fff 0 6%,transparent 7%),radial-gradient(circle at 75% 35%,#fff 0 4%,transparent 5%),linear-gradient(135deg,#ffd9f0,#d8ecff 35%,#dcffe0 65%,#fff3c9)}
+.r-platinum .ca::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#ffffffb0 50%,transparent 65%);background-size:250% 100%;animation:shine 3s ease-in-out infinite}
+@keyframes holo{to{background-position:0 0,300% 0}}@keyframes shine{from{background-position:120% 0}to{background-position:-120% 0}}
+.card .ca{position:relative}.spk{position:absolute;color:#fff;font-style:normal;text-shadow:0 0 6px #b48cff;animation:tw 1.6s ease-in-out infinite;font-size:14px;z-index:1}
+@keyframes tw{50%{opacity:.2;transform:scale(.6)}}
+.crown{position:absolute;top:1px;left:50%;transform:translateX(-50%);width:28%;z-index:1;filter:drop-shadow(0 1px 1px #0005)}
+.lvb{position:absolute;right:6px;top:24px;background:#2b221a;color:#fff;border-radius:6px;padding:0 5px;font-size:11px;font-weight:700;z-index:2}
+.xp{margin-top:12px;position:relative;z-index:1}.xp .bar{height:10px;border-radius:99px;background:#ffffff40;overflow:hidden}.xp .bar i{display:block;height:100%;background:#fff;border-radius:99px}
+.xp div:first-child{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;opacity:.95}
+.tasks{display:grid;gap:6px;margin-top:10px;font-size:14px;color:var(--mut)}.tasks span{display:flex;justify-content:space-between}
+.card.back{background:repeating-linear-gradient(45deg,#7a5430 0 10px,#8d6440 10px 20px);border-color:#5b3d22}
+.field{display:flex;justify-content:center;gap:12px;margin:10px 0}.field .card{width:min(40%,150px)}
+.vs{text-align:center;font-weight:900;font-size:22px;color:var(--mut);margin:6px 0}
+.timer{font-size:40px;font-weight:900;text-align:center;color:var(--accent);font-variant-numeric:tabular-nums}
+.res{text-align:center;font-size:32px;font-weight:900;margin:8px 0}
+.flip{animation:flip .45s ease}@keyframes flip{from{transform:rotateY(90deg)}to{transform:none}}
+.rank{display:flex;gap:12px;padding:12px 4px;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}.rank:first-child{border-top:0}.rank b{width:2em}.rank span{flex:1}.rank.me{color:var(--accent);font-weight:800}
+.odds{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}.odds td{padding:4px 0;border-top:1px solid var(--line)}.odds td:last-child{text-align:right}
+</style>
+
+<style>
+.demo{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:light-dark(#fbefd4,#3a2f17);font-size:14px}
+.stage{margin-top:12px;padding:20px 18px;border-radius:22px;color:#fff;background:radial-gradient(circle at 20% 0,#ffffff38,transparent 45%),linear-gradient(140deg,#c0607d,#8a4fa0 55%,#4a5fb0);text-align:center;box-shadow:0 6px 18px #8a4fa040;position:relative;overflow:hidden}
+.stage::before,.stage::after{content:"✦";position:absolute;font-size:22px;opacity:.6;animation:tw 2s infinite}.stage::before{left:18px;top:14px}.stage::after{right:22px;bottom:16px;animation-delay:1s}
+.stage small{opacity:.9}.stage h1{font-size:clamp(30px,9vw,42px);margin:6px 0;text-wrap:balance}.stage p{margin:0 0 14px;opacity:.95}
+.btn.light{background:#fff;color:#8a4fa0}
+.egrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.entry{position:relative;display:block;width:100%;aspect-ratio:4/5;border:0;padding:0;border-radius:16px;overflow:hidden;cursor:pointer;background:light-dark(#eee4d8,#2a241e)}
+.entry img{width:100%;height:100%;object-fit:cover;display:block}
+.en2{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;background:linear-gradient(transparent,#000a);color:#fff;text-align:left;display:flex;flex-direction:column}
+.en2 small{opacity:.85;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vc{position:absolute;right:8px;top:8px;background:#000a;color:#fff;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}.vc.on{background:#c0607d}.vc.own{background:var(--accent)}
+.medal{position:relative}.medal::before{position:absolute;left:8px;top:8px;z-index:2;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;box-shadow:0 2px 6px #0004}
+.m1::before{content:"1";background:#d3a12a}.m2::before{content:"2";background:#9aa1a9}.m3::before{content:"3";background:#b07445}
+.big{width:100%;max-height:60vh;object-fit:contain;border-radius:14px;background:#0001}
+.eprev{width:96px;height:96px;border-radius:12px;border:1px dashed var(--line);display:grid;place-items:center;font-size:12px;color:var(--mut);overflow:hidden;position:relative}
+.eprev img{width:100%;height:100%;object-fit:cover}.eprev small{position:absolute;bottom:2px;right:4px;background:#000a;color:#fff;border-radius:4px;padding:0 4px}
+</style>
+<style>
+#modal{position:fixed;inset:0;background:#0007;display:flex;align-items:flex-end;justify-content:center;z-index:50}
+#modal.hidden{display:none}
+.sheet{width:100%;max-width:520px;max-height:90vh;overflow:auto;background:var(--card);border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.sheet h2{margin-bottom:14px;font-size:20px}
+label.f{display:block;margin-bottom:12px;font-size:14px;color:var(--mut)}
+label.f input,label.f select{display:block;width:100%;margin-top:4px;min-height:46px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:light-dark(#f3ede5,#2c261f);font-size:16px;color:var(--ink)}
+.mbtns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}.mbtns .danger{margin-right:auto}
+.swatch{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px}
+.swatch button{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer}.swatch button.on{border-color:var(--ink)}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#2b221a;color:#fff;padding:10px 18px;border-radius:99px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+#toast.on{opacity:1}
+.acc p{margin:6px 0}.acc .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+textarea{width:100%;min-height:120px;border-radius:12px;border:1px solid var(--line);background:light-dark(#f3ede5,#2c261f);color:var(--ink);padding:10px;font:13px/1.4 monospace}
+</style>
+<div id="modal" class="hidden"></div>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+/* ====== 雲端帳號設定：填入你的 Supabase 專案資料後即啟用登入與同步 ====== */
+const SUPABASE_URL = 'https://lyagksnmxqmattpuqkxu.supabase.co';       // 例：https://xxxx.supabase.co
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx5YWdrc25teHFtYXR0cHVxa3h1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NjEyMTgsImV4cCI6MjExMjUzNzIxOH0.Au-k3rc2jftY7YD6HZcTzL1z2fFaqAhf7R9lBuMyf78';  // Project Settings → API → anon public key
+
+/* ---------- 工具 ---------- */
+const $ = s => document.querySelector(s);
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const localDate = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseD = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
+const rnd = n => Math.floor(Math.random() * n);
+const pick = a => a[rnd(a.length)];
+function weekKey(){ const d = new Date(); d.setDate(d.getDate() - (d.getDay()+6)%7); return localDate(d); }
+function ageText(b){ const s = parseD(b), n = new Date(); let m = (n.getFullYear()-s.getFullYear())*12 + n.getMonth()-s.getMonth(); if (n.getDate() < s.getDate()) m--; if (m < 0) return ''; const y = Math.floor(m/12); return (y ? y+'歲' : '') + (m%12 || !y ? (m%12)+'個月' : ''); }
+function daysAgo(s){ const d = Math.round((parseD(localDate()) - parseD(s)) / 864e5); return d === 0 ? '今天' : d === 1 ? '昨天' : d + ' 天前'; }
+let toastT; function toast(m){ const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2200); }
+
+/* ---------- 遊戲資料 ---------- */
+const THEMES = { milk:['奶茶','#8a6a4f'], ocean:['海洋藍','#2f78b7'], forest:['森林綠','#4a7d55'], rose:['玫瑰粉','#c0607d'], slate:['沉穩灰','#56636b'] };
+const ELEM = { rock:['石頭','✊'], scissors:['剪刀','✌️'], paper:['布','🖐️'] };
+const BEATS = { rock:'scissors', scissors:'paper', paper:'rock' };
+const RAR = { platinum:{l:'白金',sell:10,steal:3,base:40}, gold:{l:'金',sell:5,steal:2,base:30}, silver:{l:'銀',sell:3,steal:1,base:20}, bronze:{l:'銅',sell:1,steal:0,base:10} };
+const RORDER = ['platinum','gold','silver','bronze'];
+const POOL = { platinum:['輻射陸龜','亞達伯拉象龜','加拉巴哥象龜','安哥洛卡陸龜','豬鼻龜'], gold:['印度星龜','蘇卡達象龜','豹紋陸龜','餅乾龜','食蛇龜','真鱷龜'], silver:['紅腿陸龜','黃腿陸龜','緬甸陸龜','凹甲陸龜','地圖龜','剃刀龜','東部箱龜'], bronze:['赫曼陸龜','希臘陸龜','四爪陸龜','緣翹陸龜','巴西紅耳龜','中華草龜','麝香龜'] };
+/* 品種外觀：s 背甲色 l 甲縫線 p 花紋(star 放射/blot 斑塊/ring 年輪/spot 斑點/plain 素面) c 花紋色 k 皮膚 w 水龜 e 耳斑 d 背甲高度 */
+const ART = {
+  '赫曼陸龜':{s:'#d4b05a',l:'#2e2412',p:'blot',c:'#3a2c14',k:'#b8b278'}, '希臘陸龜':{s:'#c9a85e',l:'#4a3618',p:'blot',c:'#5a3e1c',k:'#c2b07a'},
+  '四爪陸龜':{s:'#a99260',l:'#5a4628',p:'ring',c:'#6b5632',k:'#a8a07a',d:.85}, '緣翹陸龜':{s:'#3d3224',l:'#1c150d',p:'blot',c:'#d0b46a',k:'#6f6a5a'},
+  '蘇卡達象龜':{s:'#cfa766',l:'#7a5a30',p:'ring',c:'#9c7a46',k:'#d7b98a'}, '豹紋陸龜':{s:'#e6d3a4',l:'#3b2c1a',p:'spot',c:'#2e2216',k:'#c8b48a',d:1.1},
+  '印度星龜':{s:'#2a2218',l:'#120d08',p:'star',c:'#f0cf55',k:'#c2a45e',d:1.1}, '緬甸星龜':{s:'#2c2419',l:'#120d08',p:'star',c:'#f2d978',k:'#c9b071',d:1.1},
+  '輻射陸龜':{s:'#2a2018',l:'#0f0b07',p:'star',c:'#f5d330',k:'#e3c75a',d:1.1}, '蛛網陸龜':{s:'#3a2c1c',l:'#1a1209',p:'star',c:'#e9c36a',k:'#5d4c34',d:.9},
+  '紅腿陸龜':{s:'#2b2620',l:'#121009',p:'ring',c:'#e3b24a',k:'#c3483a'}, '黃腿陸龜':{s:'#5a4630',l:'#2a1e12',p:'ring',c:'#d7a84a',k:'#d6a43a'},
+  '緬甸陸龜':{s:'#bf9a56',l:'#5a4120',p:'blot',c:'#3a2a14',k:'#d8c26a'}, '凹甲陸龜':{s:'#8a6a42',l:'#3a2914',p:'ring',c:'#5e4426',k:'#8d7b5c',d:.8},
+  '餅乾龜':{s:'#a8844a',l:'#3c2a14',p:'star',c:'#f1d48a',k:'#b9a06e',d:.55}, '扁尾陸龜':{s:'#a8833e',l:'#4a3416',p:'ring',c:'#6a4c20',k:'#9a8a66',d:.6},
+  '亞達伯拉象龜':{s:'#4a4238',l:'#24201a',p:'ring',c:'#5e554a',k:'#6e665a',d:1.15}, '加拉巴哥象龜':{s:'#3e3a34',l:'#1e1c18',p:'plain',k:'#5c584e',d:1.1},
+  '安哥洛卡陸龜':{s:'#c99a3a',l:'#5a3c14',p:'ring',c:'#8a5e22',k:'#c4a464',d:1.1}, '靴腳陸龜':{s:'#4a3c2c',l:'#221a10',p:'plain',k:'#5a4e3e',d:.9},
+  '巴西紅耳龜':{s:'#5d7a3a',l:'#2c3d18',p:'ring',c:'#c8c060',k:'#6d8a44',w:1,e:'#d33b2a'}, '黃耳彩龜':{s:'#5f6e34',l:'#2a3416',p:'ring',c:'#e0c84a',k:'#6b7a40',w:1,e:'#e6c440'},
+  '地圖龜':{s:'#6c6a4c',l:'#33321f',p:'ring',c:'#c9b86a',k:'#6a6a4a',w:1}, '錦龜':{s:'#2f3a2a',l:'#c9483a',p:'plain',k:'#3c4a34',w:1,e:'#e2c040'},
+  '中華草龜':{s:'#5a4a30',l:'#2a2214',p:'plain',k:'#6a6a50',w:1,e:'#b9c46a'}, '斑龜':{s:'#4d4a36',l:'#23221a',p:'plain',k:'#5a6a46',w:1,e:'#d9d26a'},
+  '黃喉擬水龜':{s:'#7a6038',l:'#3a2a14',p:'plain',k:'#cdb86a',w:1}, '三線閉殼龜':{s:'#7a4a2a',l:'#1a0c06',p:'plain',k:'#d3a44a',w:1},
+  '麝香龜':{s:'#4a3e2e',l:'#221c14',p:'plain',k:'#5a5244',w:1,d:.9}, '剃刀龜':{s:'#8a7350',l:'#3a2e1c',p:'spot',c:'#3a2c18',k:'#8a7a5a',w:1,d:1.05},
+  '蛋龜':{s:'#3e3628',l:'#1c180f',p:'plain',k:'#52483a',w:1,d:.9}, '鱷龜':{s:'#4a4434',l:'#22201a',p:'ring',c:'#3a3628',k:'#5a5444',w:1},
+  '真鱷龜':{s:'#3e3a2c',l:'#1a1810',p:'ring',c:'#2c2a20',k:'#4c4838',w:1}, '豬鼻龜':{s:'#7a8070',l:'#3a3e34',p:'plain',k:'#8a907e',w:1,d:.7},
+  '蛇頸龜':{s:'#5a4a3a',l:'#2a2018',p:'plain',k:'#7a6a50',w:1,d:.6}, '黃頭側頸龜':{s:'#3a3a34',l:'#1a1a16',p:'plain',k:'#4a4a40',w:1,e:'#e6c23a',d:.7},
+  '中華鱉':{s:'#6a6e4a',l:'#6a6e4a',p:'spot',c:'#55593a',k:'#6a6e4a',w:1,d:.45},
+  '食蛇龜':{s:'#5a3a22',l:'#2a1a0e',p:'ring',c:'#e3b54a',k:'#c79a4a',d:1.05}, '東部箱龜':{s:'#5a3c1c',l:'#2a1a0a',p:'spot',c:'#f0b030',k:'#7a5a30',d:1.05},
+  '錦箱龜':{s:'#4a3a24',l:'#221a0e',p:'star',c:'#e8cf6a',k:'#6a5a3a',d:1.05}, '安布閉殼龜':{s:'#3a2e22',l:'#1a140c',p:'plain',k:'#c9a85a',d:1.05}
+};
+const SPECIES = {
+  '陸龜':['赫曼陸龜','希臘陸龜','四爪陸龜','緣翹陸龜','蘇卡達象龜','豹紋陸龜','印度星龜','緬甸星龜','輻射陸龜','蛛網陸龜','紅腿陸龜','黃腿陸龜','緬甸陸龜','凹甲陸龜','餅乾龜','扁尾陸龜','靴腳陸龜','安哥洛卡陸龜','亞達伯拉象龜','加拉巴哥象龜'],
+  '水龜':['巴西紅耳龜','黃耳彩龜','地圖龜','錦龜','中華草龜','斑龜','黃喉擬水龜','三線閉殼龜','麝香龜','剃刀龜','蛋龜','鱷龜','真鱷龜','豬鼻龜','蛇頸龜','黃頭側頸龜','中華鱉'],
+  '半水龜／箱龜':['食蛇龜','安布閉殼龜','東部箱龜','錦箱龜']
+};
+function artOf(name){
+  if (ART[name]) return ART[name];
+  let h = 0; for (const ch of String(name || '?')) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  const shells = ['#c9a25a','#8a6a42','#5d7a3a','#3a3226','#a8844a'], pats = ['blot','ring','spot','star','plain'];
+  return { s:shells[h % 5], l:'#2a1e12', p:pats[(h >> 3) % 5], c:'#e8c86a', k:'#a89a70', w:(h >> 6) % 3 === 0 };
+}
+function turtleSVG(name){
+  const a = artOf(name), d = a.d || (a.w ? .75 : 1), Y = y => (58 - (58 - y) * d).toFixed(1), top = 58 - 46 * d;
+  const sc = [[60,26],[42,32],[78,32],[30,47],[90,47],[50,47],[70,47]];
+  const pat = ([x, y]) => { const cy = +Y(y), c = a.c;
+    if (a.p === 'star') return [0,60,120,180,240,300].map(g => `<line x1="${x}" y1="${cy}" x2="${(x + 8 * Math.cos(g * Math.PI / 180)).toFixed(1)}" y2="${(cy + 6 * d * Math.sin(g * Math.PI / 180)).toFixed(1)}" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`).join('') + `<circle cx="${x}" cy="${cy}" r="2.2" fill="${c}"/>`;
+    if (a.p === 'blot') return `<ellipse cx="${x}" cy="${cy}" rx="4.5" ry="${(3.6 * d).toFixed(1)}" fill="${c}" opacity=".85"/>`;
+    if (a.p === 'ring') return `<ellipse cx="${x}" cy="${cy}" rx="5" ry="${(3.8 * d).toFixed(1)}" fill="none" stroke="${c}" stroke-width="1.6"/>`;
+    if (a.p === 'spot') return `<circle cx="${x - 3}" cy="${cy - 1}" r="1.6" fill="${c}"/><circle cx="${x + 3}" cy="${cy + 1}" r="1.4" fill="${c}"/><circle cx="${x}" cy="${cy + 2.5}" r="1.2" fill="${c}"/>`;
+    return ''; };
+  const legs = a.w
+    ? `<ellipse cx="24" cy="58" rx="13" ry="5" fill="${a.k}" transform="rotate(-20 24 58)"/><ellipse cx="88" cy="60" rx="13" ry="5" fill="${a.k}" transform="rotate(25 88 60)"/><path d="M14 54 L4 58 L14 58Z" fill="${a.k}"/>`
+    : `<ellipse cx="26" cy="61" rx="8" ry="9" fill="${a.k}"/><ellipse cx="42" cy="65" rx="7" ry="7" fill="${a.k}"/><ellipse cx="80" cy="65" rx="7" ry="7" fill="${a.k}"/><ellipse cx="94" cy="61" rx="8" ry="9" fill="${a.k}"/>`;
+  const head = a.w
+    ? `<path d="M96 52 Q104 46 112 49" stroke="${a.k}" stroke-width="9" stroke-linecap="round" fill="none"/><ellipse cx="111" cy="48" rx="8" ry="6" fill="${a.k}"/>${a.e ? `<ellipse cx="107" cy="50" rx="3.5" ry="1.6" fill="${a.e}"/>` : ''}<circle cx="113" cy="46" r="1.6" fill="#111"/>`
+    : `<ellipse cx="105" cy="50" rx="11" ry="10" fill="${a.k}"/><circle cx="109" cy="47" r="1.9" fill="#111"/><path d="M110 53 Q113 54 115 52" stroke="#0005" fill="none"/>`;
+  return `<svg viewBox="0 0 120 80" aria-hidden="true"><ellipse cx="60" cy="73" rx="48" ry="5.5" fill="#000" opacity=".13"/>${legs}${head}
+    <path d="M16 58 Q18 ${top} 60 ${top - 1} Q102 ${top} 104 58 Z" fill="${a.s}" stroke="${a.l}" stroke-width="2.5"/>
+    ${sc.map(([x, y]) => `<ellipse cx="${x}" cy="${Y(y)}" rx="8.5" ry="${(6.6 * d).toFixed(1)}" fill="none" stroke="${a.l}" stroke-width="1.8"/>`).join('')}${sc.map(pat).join('')}
+    <path d="M16 58 L104 58" stroke="${a.l}" stroke-width="3"/><path d="M28 ${Y(34)} Q42 ${Y(18)} 60 ${Y(16)}" stroke="#fff" stroke-width="3" opacity=".3" fill="none" stroke-linecap="round"/></svg>`;
+}
+const CROWN = c => `<svg class="crown" viewBox="0 0 60 30"><path d="M4 26 L8 6 L20 18 L30 2 L40 18 L52 6 L56 26 Z" fill="${c ? '#f3c84a' : '#e9eefc'}" stroke="${c ? '#9a6a0a' : '#7d6bd1'}" stroke-width="2"/><circle cx="30" cy="16" r="3.5" fill="${c ? '#d33b2a' : '#4fb3ff'}"/><circle cx="16" cy="20" r="2.5" fill="${c ? '#2f78b7' : '#ff7ac8'}"/><circle cx="44" cy="20" r="2.5" fill="${c ? '#2f78b7' : '#7ae08a'}"/></svg>`;
+const speciesSelect = cur => `<select id="t-sp-sel"><option value="">從清單選擇品種（可滑動）…</option>${Object.entries(SPECIES).map(([g, l]) => `<optgroup label="${g}">${l.map(s => `<option ${s === cur ? 'selected' : ''}>${s}</option>`).join('')}</optgroup>`).join('')}</select>`;
+
+/* ---------- 等級與經驗 ---------- */
+const lvOf = xp => { let l = 1; while (l < 30 && 15 * l * (l + 1) <= xp) l++; return l; };
+const xpFloor = l => 15 * (l - 1) * l;
+const heroRar = l => l >= 20 ? 'platinum' : l >= 10 ? 'gold' : l >= 5 ? 'silver' : 'bronze';
+const heroPow = l => Math.min(65, 5 + l * 2);
+function addXP(t, n){ const b = lvOf(t.xp || 0); t.xp = (t.xp || 0) + n; const a = lvOf(t.xp); if (a > b) setTimeout(() => { toast(`${t.name} 照護等級升到 Lv.${a}！`); sfx('levelup'); }, 900); }
+
+/* ---------- 音效（Web Audio 即時合成，不需音檔） ---------- */
+let actx = null;
+function tone(f, t, dur, type = 'square', vol = .1, to){ const o = actx.createOscillator(), g = actx.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g).connect(actx.destination); o.start(t); o.stop(t + dur + .03); }
+const SFX = {
+  select:t => tone(880, t, .07, 'triangle', .1), unselect:t => tone(520, t, .07, 'triangle', .08),
+  flip:t => { tone(260, t, .14, 'sawtooth', .05, 900); tone(500, t + .08, .1, 'triangle', .06); },
+  tick:t => tone(1200, t, .05, 'square', .05), tock:t => tone(1600, t, .08, 'square', .07),
+  win:t => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, t + i * .1, i === 4 ? .5 : .16, 'square', .08)),
+  lose:t => [392, 349, 294, 220].forEach((f, i) => tone(f, t + i * .18, .3, 'triangle', .11)),
+  draw:t => [440, 440].forEach((f, i) => tone(f, t + i * .16, .12, 'triangle', .09)),
+  coin:t => { tone(988, t, .08, 'square', .07); tone(1319, t + .08, .3, 'square', .07); },
+  gacha:t => { for (let i = 0; i < 8; i++) tone(300 + i * 90, t + i * .05, .08, 'triangle', .07); },
+  rare:t => [1047, 1319, 1568, 2093, 2637, 3136].forEach((f, i) => tone(f, t + .45 + i * .07, .4, 'sine', .07)),
+  levelup:t => [523, 784, 1047, 784, 1047, 1568].forEach((f, i) => tone(f, t + i * .09, .2, 'square', .07)),
+  hit:t => { tone(200, t, .14, 'sawtooth', .09, 60); tone(90, t + .02, .12, 'square', .06); }, buff:t => tone(500, t, .2, 'sine', .08, 1100),
+  jump:t => tone(380, t, .16, 'square', .05, 820), pick:t => { tone(1200, t, .05, 'square', .05); tone(1800, t + .05, .08, 'square', .05); },
+  crash:t => tone(160, t, .35, 'sawtooth', .1, 40), merge:t => [660, 880, 1320].forEach((f, i) => tone(f, t + i * .06, .14, 'triangle', .08)),
+  start:t => { tone(196, t, .25, 'sawtooth', .06, 392); tone(392, t + .25, .3, 'square', .07); }
+};
+function sfx(n){ if (!state || state.game.mute) return; try { actx ??= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); SFX[n](actx.currentTime + .01); } catch(e) {} }
+const PACKS = [ {name:'普通卡包',cost:10,n:1,odds:{platinum:5,gold:15,silver:30,bronze:50}}, {name:'高級卡包',cost:50,n:3,odds:{platinum:20,gold:40,silver:40}} ];
+const CARE = [ ['feed','餵食'], ['sun','曬太陽'], ['bath','泡澡'], ['nail','修指甲'] ];
+const METRICS = { weight:['體重','g'], carapace:['背甲','cm'], plastron:['腹甲','cm'] };
+const rollRar = odds => { let r = Math.random()*100; for (const k of RORDER) { if (!odds[k]) continue; if ((r -= odds[k]) < 0) return k; } return 'bronze'; };
+const makeCard = rar => ({ id:uid(), name:pick(POOL[rar]), rarity:rar, element:pick(Object.keys(ELEM)), power:RAR[rar].base + rnd(10) });
+
+/* ---------- 狀態與儲存 ---------- */
+function newTortoise(name='我的龜'){ return { id:uid(), name, species:'', birth:'', avatar:'', theme:'milk', heroEl:'rock', xp:0 }; }
+function defaultState(){
+  const t = newTortoise();
+  return { v:1, updatedAt:0, owner:'', activeId:t.id, tortoises:[t], records:{[t.id]:[]}, care:{[t.id]:[]},
+    game:{ gems:30, deck:['rock','scissors','paper'].map(e => ({...makeCard('bronze'), element:e})), wins:0, losses:0, draws:0, rewards:{}, freePack:'' } };
+}
+const IDB = {
+  db:null,
+  open(){ return this.db || (this.db = new Promise((ok, no) => { const r = indexedDB.open('tortolog', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); })); },
+  async get(k){ const db = await this.open(); return new Promise((ok, no) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); },
+  async set(k, v){ const db = await this.open(); return new Promise((ok, no) => { const tx = db.transaction('kv','readwrite'); tx.objectStore('kv').put(v, k); tx.oncomplete = ok; tx.onerror = () => no(tx.error); }); }
+};
+let state, localOK = true;
+async function load(){
+  try { state = await IDB.get('state'); } catch(e) { localOK = false; }
+  if (!state) state = defaultState();
+  for (const t of state.tortoises) { state.records[t.id] ??= []; state.care[t.id] ??= []; t.xp ??= 0; }
+  if (!state.tortoises.some(t => t.id === state.activeId)) state.activeId = state.tortoises[0].id;
+  try { navigator.storage?.persist?.(); } catch(e) {}
+}
+let pushT;
+async function save(){
+  state.updatedAt = Date.now();
+  try { await IDB.set('state', JSON.parse(JSON.stringify(state))); } catch(e) { localOK = false; }
+  clearTimeout(pushT); pushT = setTimeout(push, 1500);
+}
+const cur = () => state.tortoises.find(t => t.id === state.activeId);
+const sortedRecs = id => [...state.records[id]].sort((a, b) => b.date.localeCompare(a.date));
+function reward(key, n, why){ const g = state.game; if (g.rewards[key]) return; g.rewards[key] = 1; g.gems += n; setTimeout(() => toast(`${why}　+${n} 💎`), 300); }
+
+/* ---------- 雲端（Supabase） ---------- */
+let sb = null, user = null, syncMsg = '';
+if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) { try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch(e) { sb = null; } }
+async function initAuth(){
+  if (!sb) return;
+  try { const { data } = await sb.auth.getSession(); user = data.session?.user || null; if (user) await pull(); } catch(e) { syncMsg = '無法連線到雲端'; }
+  sb.auth.onAuthStateChange((ev, s) => { const was = user?.id; user = s?.user || null; if (user && user.id !== was) pull(); render(); });
+}
+async function pull(){
+  const { data, error } = await sb.from('user_data').select('data').eq('user_id', user.id).maybeSingle();
+  if (error) { syncMsg = '同步失敗：' + error.message; render(); return; }
+  const remote = data?.data;
+  if (remote && state.owner !== user.id && state.updatedAt) {
+    ask('這個帳號在雲端已有資料。要用雲端資料取代這台裝置目前的資料嗎？（選「保留本機」會把本機資料上傳覆蓋雲端）', '用雲端資料', async () => { state = remote; state.owner = user.id; await save(); render(); toast('已載入雲端資料'); }, '保留本機', async () => { state.owner = user.id; await push(); });
+    return;
+  }
+  if (remote && (remote.updatedAt || 0) > (state.updatedAt || 0)) { state = remote; state.owner = user.id; try { await IDB.set('state', state); } catch(e) {} render(); toast('已載入雲端資料'); }
+  else { state.owner = user.id; await push(); }
+}
+async function push(){
+  if (!sb || !user || state.owner !== user.id) return;
+  const { error } = await sb.from('user_data').upsert({ user_id:user.id, data:state, updated_at:new Date().toISOString() });
+  syncMsg = error ? '同步失敗：' + error.message : '已同步 ' + new Date().toLocaleTimeString('zh-TW', {hour:'2-digit', minute:'2-digit'});
+  if (tab === 'account') render();
+}
+
+/* ---------- 對話框 ---------- */
+function openModal(html){ const m = $('#modal'); m.innerHTML = `<div class="sheet" role="dialog">${html}</div>`; m.classList.remove('hidden'); }
+function closeModal(){ $('#modal').classList.add('hidden'); $('#modal').innerHTML = ''; }
+let askYes, askNo;
+function ask(msg, yes, onYes, no = '取消', onNo){ askYes = onYes; askNo = onNo; openModal(`<p style="margin:0 0 16px">${esc(msg)}</p><div class="mbtns"><button class="btn ghost" data-a="ask-no">${esc(no)}</button><button class="btn" data-a="ask-yes">${esc(yes)}</button></div>`); }
+
+/* ---------- 日記 ---------- */
+let tab = 'diary', metric = 'weight', range = 10, chart = null;
+const stat = (k, v) => `<div class="stat"><span>${METRICS[k][0]}</span>${+v > 0 ? `<b>${+v}</b><small>${METRICS[k][1]}</small>` : '<b>-</b>'}</div>`;
+function viewDiary(){
+  const t = cur(), recs = sortedRecs(t.id), last = recs[0] || {}, careLog = state.care[t.id];
+  return `<header class="hero">
+    <div class="tsel">${state.tortoises.map(x => `<button class="chip ${x.id === t.id ? 'on' : ''}" data-a="switch" data-id="${x.id}">${esc(x.name)}</button>`).join('')}<button class="chip" data-a="tortoise" aria-label="新增烏龜">＋ 新增</button></div>
+    <div class="hrow"><div class="avatar" data-a="tortoise" data-id="${t.id}">${t.avatar ? `<img src="${t.avatar}" alt="">` : turtleSVG(t.species)}</div>
+      <div><h1>${esc(t.name)}</h1><p>${esc(t.species || '尚未設定品種')}${t.birth ? '・' + ageText(t.birth) : ''}</p></div>
+      <button class="icon" data-a="tortoise" data-id="${t.id}">設定</button></div>
+    ${(() => { const l = lvOf(t.xp), lo = xpFloor(l), hi = xpFloor(l + 1), pc = l >= 30 ? 100 : Math.round((t.xp - lo) / (hi - lo) * 100); return `<div class="xp"><div><b>照護等級 Lv.${l}</b><span>${l >= 30 ? '已滿級' : `經驗 ${t.xp - lo}/${hi - lo}`}</span></div><div class="bar"><i style="width:${pc}%"></i></div></div>`; })()}
+  </header>
+  <section class="stats">${stat('weight', last.weight)}${stat('carapace', last.carapace)}${stat('plastron', last.plastron)}</section>
+  <section class="panel"><div class="ph"><h2>成長曲線</h2></div>
+    <div class="seg">${Object.keys(METRICS).map(k => `<button class="${k === metric ? 'on' : ''}" data-a="metric" data-id="${k}">${METRICS[k][0]}</button>`).join('')}</div>
+    <div class="seg">${[5,10,15,30,'all'].map(r => `<button class="${r === range ? 'on' : ''}" data-a="range" data-id="${r}">${r === 'all' ? '全部' : '近' + r + '筆'}</button>`).join('')}</div>
+    <div class="chartbox"><canvas id="chart"></canvas><p class="empty" id="chart-empty" hidden>還沒有${METRICS[metric][0]}資料</p></div></section>
+  <section class="panel"><div class="ph"><h2>每日任務</h2><small style="color:var(--mut)">每項 +10 經驗</small></div>
+    <div class="care">${CARE.map(([k, l]) => { const lastC = careLog.filter(c => c.type === k).sort((a, b) => b.date.localeCompare(a.date))[0]; const done = lastC?.date === localDate(); return `<button data-a="care" data-id="${k}" style="${done ? 'border-color:var(--accent);color:var(--accent)' : ''}">${done ? '✓ ' : ''}${l}<small>${lastC ? daysAgo(lastC.date) : '尚無紀錄'}</small></button>`; }).join('')}</div>
+    <div class="tasks"><span>新增測量紀錄（每天一次）<b>+15 經驗</b></span><span>照護等級會顯示在選美參賽作品上</span></div></section>
+  <section class="panel"><div class="ph"><h2>測量紀錄</h2><button class="btn" data-a="record">＋ 新增</button></div>
+    ${recs.length ? `<div class="rec head"><span>日期</span><span>體重 g</span><span>背甲 cm</span><span>腹甲 cm</span></div>` + recs.map(r => `<div class="rec" data-a="record" data-id="${r.id}"><span>${r.date.replaceAll('-', '/')}</span><span>${+r.weight > 0 ? +r.weight : '-'}</span><span>${+r.carapace > 0 ? +r.carapace : '-'}</span><span>${+r.plastron > 0 ? +r.plastron : '-'}</span></div>`).join('') : '<p class="empty">還沒有紀錄，按「新增」記下第一筆吧！</p>'}
+    <p class="hint">點一下紀錄可以編輯或刪除。每週第一次新增紀錄 +10 💎。</p></section>`;
+}
+function drawChart(){
+  const cv = $('#chart'); if (!cv) return; if (chart) { chart.destroy(); chart = null; }
+  let pts = sortedRecs(cur().id).reverse().filter(r => +r[metric] > 0); if (range !== 'all') pts = pts.slice(-range);
+  const em = $('#chart-empty'); if (!pts.length || !window.Chart) { em.hidden = false; if (!window.Chart) em.textContent = '圖表元件載入失敗，請檢查網路'; return; }
+  const c = THEMES[cur().theme][1], dark = matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light' || document.documentElement.dataset.theme === 'dark';
+  const tick = dark ? '#a8998a' : '#7d6d5e', grid = dark ? '#3a3128' : '#eee4d8';
+  chart = new Chart(cv, { type:'line', data:{ labels:pts.map(r => r.date.slice(2).replaceAll('-', '/')), datasets:[{ data:pts.map(r => +r[metric]), borderColor:c, backgroundColor:c + '33', fill:true, tension:.3, pointRadius:4, pointHoverRadius:7, pointBackgroundColor:c }] },
+    options:{ responsive:true, maintainAspectRatio:false, interaction:{ mode:'nearest', intersect:false },
+      plugins:{ legend:{ display:false }, tooltip:{ callbacks:{ title:i => pts[i[0].dataIndex].date.replaceAll('-', '/'), label:i => `${METRICS[metric][0]} ${i.parsed.y} ${METRICS[metric][1]}` } } },
+      scales:{ x:{ ticks:{ color:tick, maxRotation:0, autoSkip:true, maxTicksLimit:5 }, grid:{ display:false } }, y:{ ticks:{ color:tick }, grid:{ color:grid } } } } });
+}
+function openRecord(id){
+  const t = cur(), r = id ? state.records[t.id].find(x => x.id === id) : { date:localDate() };
+  const inp = (k, l) => `<label class="f">${l}<input type="number" inputmode="decimal" step="0.1" min="0" id="f-${k}" value="${+r[k] > 0 ? +r[k] : ''}" placeholder="可留空"></label>`;
+  openModal(`<h2>${id ? '編輯' : '新增'}紀錄・${esc(t.name)}</h2>
+    <label class="f">日期<input type="date" id="f-date" value="${r.date}" max="${localDate()}"></label>
+    ${inp('weight', '體重 (g)')}${inp('carapace', '背甲 (cm)')}${inp('plastron', '腹甲 (cm)')}
+    <div class="mbtns">${id ? `<button class="btn danger" data-a="del-record" data-id="${id}">刪除</button>` : ''}<button class="btn ghost" data-a="close">取消</button><button class="btn" data-a="save-record" data-id="${id || ''}">儲存</button></div>`);
+}
+function saveRecord(id){
+  const t = cur(), date = $('#f-date').value, v = k => Math.max(0, parseFloat($('#f-' + k).value) || 0);
+  const rec = { date, weight:v('weight'), carapace:v('carapace'), plastron:v('plastron') };
+  if (!date) return toast('請選擇日期');
+  if (!rec.weight && !rec.carapace && !rec.plastron) return toast('至少填一個數值');
+  if (id) Object.assign(state.records[t.id].find(x => x.id === id), rec);
+  else { state.records[t.id].push({ id:uid(), ...rec }); const xk = `xp-rec-${t.id}-${localDate()}`; if (!state.game.rewards[xk]) { state.game.rewards[xk] = 1; addXP(t, 15); } }
+  save(); closeModal(); render(); toast('已儲存');
+}
+function logCare(k){
+  const t = cur(), d = localDate(), log = state.care[t.id];
+  if (log.some(c => c.type === k && c.date === d)) return toast('今天已經打卡過了');
+  log.push({ id:uid(), date:d, type:k }); if (log.length > 400) log.splice(0, log.length - 400);
+  toast(CARE.find(c => c[0] === k)[1] + ' 完成　+10 經驗'); addXP(t, 10); save(); render();
+}
+let pendingAvatar = null;
+function openTortoise(id){
+  const t = id ? state.tortoises.find(x => x.id === id) : newTortoise(''); pendingAvatar = t.avatar; window._editT = { isNew:!id, t };
+  openModal(`<h2>${id ? '烏龜設定' : '新增烏龜'}</h2>
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px"><div class="avatar" id="av-prev" style="border-color:var(--line)">${t.avatar ? `<img src="${t.avatar}" alt="">` : turtleSVG(t.species)}</div>
+      <label class="btn ghost" style="display:inline-flex;align-items:center">選擇大頭貼<input type="file" accept="image/*" id="f-av" hidden></label></div>
+    <label class="f">名字<input id="t-name" value="${esc(t.name)}" maxlength="20" placeholder="例如：西龜"></label>
+    <label class="f">品種（從清單選，或直接打字）${speciesSelect(t.species)}<input id="t-sp" value="${esc(t.species)}" maxlength="20" placeholder="清單沒有的話可以自己輸入" style="margin-top:8px"></label>
+    <label class="f">生日（用來算年齡，可留空）<input type="date" id="t-birth" value="${t.birth}" max="${localDate()}"></label>
+    <label class="f">競技場中的屬性<select id="t-el">${Object.entries(ELEM).map(([k, [l, i]]) => `<option value="${k}" ${k === t.heroEl ? 'selected' : ''}>${i} ${l}</option>`).join('')}</select></label>
+    <div style="font-size:14px;color:var(--mut)">主題色</div>
+    <div class="swatch">${Object.entries(THEMES).map(([k, [l, c]]) => `<button aria-label="${l}" title="${l}" class="${k === t.theme ? 'on' : ''}" style="background:${c}" data-a="swatch" data-id="${k}"></button>`).join('')}</div>
+    <div class="mbtns">${id && state.tortoises.length > 1 ? `<button class="btn danger" data-a="del-tortoise" data-id="${id}">刪除</button>` : ''}<button class="btn ghost" data-a="close">取消</button><button class="btn" data-a="save-tortoise">儲存</button></div>`);
+  window._editT.theme = t.theme;
+  $('#t-sp-sel').onchange = e => { if (e.target.value) { $('#t-sp').value = e.target.value; if (!pendingAvatar) $('#av-prev').innerHTML = turtleSVG(e.target.value); } };
+  $('#f-av').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { pendingAvatar = await squareThumb(f, 256); $('#av-prev').innerHTML = `<img src="${pendingAvatar}" alt="">`; } catch(err) { toast('這張圖片無法讀取'); } };
+}
+function squareThumb(file, size){
+  return new Promise((ok, no) => { const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const s = Math.min(img.width, img.height), c = document.createElement('canvas'); c.width = c.height = size;
+      c.getContext('2d').drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, size, size); URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', .8)); };
+    img.onerror = no; img.src = url; });
+}
+function saveTortoise(){
+  const { isNew, t, theme } = window._editT, name = $('#t-name').value.trim();
+  if (!name) return toast('請輸入名字');
+  Object.assign(t, { name, species:$('#t-sp').value.trim(), birth:$('#t-birth').value, heroEl:$('#t-el').value, theme, avatar:pendingAvatar || '' });
+  if (isNew) { state.tortoises.push(t); state.records[t.id] = []; state.care[t.id] = []; state.activeId = t.id; }
+  save(); closeModal(); render();
+}
+
+/* ---------- 龜龜選美比賽 ---------- */
+const DAILY_THEMES = ['今日最可愛','今日最慵懶','今日最會吃','今日最好笑','今日最上鏡','今日最無辜眼神','今日最佳背影'];
+const WEEKLY_THEMES = ['最可愛','最放鬆','最奇怪睡姿','最佳曬太陽','最佳泡澡照','最萌寶寶龜','最霸氣','最有個性','最佳吃播','最佳探險家','最佳造景','最上鏡'];
+const VOTES_PER = 3, BUCKET = 'contest';
+/* 以台灣時間計算比賽日期，所有使用者看到同一場比賽 */
+const twNow = () => new Date(Date.now() + 8 * 36e5);
+const twDate = (addDays = 0) => { const d = twNow(); d.setUTCDate(d.getUTCDate() + addDays); return d.toISOString().slice(0, 10); };
+const twMonday = (addWeeks = 0) => { const d = twNow(); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7 + addWeeks * 7); return d.toISOString().slice(0, 10); };
+const dayNo = s => Math.round(Date.parse(s + 'T00:00:00Z') / 864e5);
+function contestOf(kind, off = 0){
+  const date = kind === 'd' ? twDate(off) : twMonday(off), n = dayNo(date);
+  const theme = kind === 'd' ? DAILY_THEMES[((n % 7) + 7) % 7] : WEEKLY_THEMES[((Math.floor(n / 7) % 12) + 12) % 12];
+  const end = Date.parse(date + 'T00:00:00Z') - 8 * 36e5 + (kind === 'd' ? 1 : 7) * 864e5;
+  return { id:`${kind}-${date}`, kind, date, theme, end, label:kind === 'd' ? '今日快閃賽' : '本週主題賽' };
+}
+function leftText(end){ const m = Math.max(0, Math.floor((end - Date.now()) / 6e4)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return d ? `${d} 天 ${h} 小時` : h ? `${h} 小時 ${m % 60} 分` : `${m % 60} 分鐘`; }
+function seeded(str){ let h = 1779033703; for (const ch of str) h = Math.imul(h ^ ch.codePointAt(0), 3432918353); return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
+const shuffle = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* 雲端版：Supabase 資料表 entries / votes / reports ＋ Storage bucket「contest」 */
+const cloudAPI = {
+  me:() => user?.id || null,
+  async list(c){ const { data, error } = await sb.from('entries').select('id,user_id,tortoise_name,species,caption,photo_path,lv').eq('contest', c); if (error) throw error;
+    const u = x => sb.storage.from(BUCKET).getPublicUrl(x).data.publicUrl;
+    return data.map(e => ({ ...e, url:u(e.photo_path), thumb:u(e.photo_path.replace(/\.jpg$/, '_t.jpg')) })); },
+  async myVotes(c){ if (!user) return []; const { data, error } = await sb.from('votes').select('entry_id').eq('contest', c).eq('user_id', user.id); if (error) throw error; return data.map(v => v.entry_id); },
+  async vote(c, id){ const { error } = await sb.from('votes').insert({ contest:c, entry_id:id }); if (error) throw error; },
+  async unvote(c, id){ const { error } = await sb.from('votes').delete().eq('entry_id', id).eq('user_id', user.id); if (error) throw error; },
+  async results(c){ const { data, error } = await sb.rpc('results', { c }); if (error) throw error; return Object.fromEntries(data.map(r => [r.entry_id, +r.votes])); },
+  async submit(c, blob, meta, thumb){ const path = `${user.id}/${c}-${Date.now()}.jpg`, tpath = path.replace(/\.jpg$/, '_t.jpg'), opt = { contentType:'image/jpeg', cacheControl:'31536000' };
+    let { error } = await sb.storage.from(BUCKET).upload(path, blob, opt); if (error) throw error;
+    ({ error } = await sb.storage.from(BUCKET).upload(tpath, thumb, opt));
+    if (!error) ({ error } = await sb.from('entries').insert({ contest:c, photo_path:path, ...meta }));
+    if (error) { await sb.storage.from(BUCKET).remove([path, tpath]); throw error; } },
+  async withdraw(e){ const { error } = await sb.from('entries').delete().eq('id', e.id); if (error) throw error; await sb.storage.from(BUCKET).remove([e.photo_path, e.photo_path.replace(/\.jpg$/, '_t.jpg')]); },
+  async report(id){ const { error } = await sb.from('reports').insert({ entry_id:id }); if (error && error.code !== '23505') throw error; }
+};
+/* 示範版：沒有設定 Supabase 時，用範例作品讓介面可以試用（資料不會上傳） */
+const demoStore = {};
+const DEMO_NAMES = ['小星','麻糬','阿土','布丁','龜龜','豆花','栗子','湯圓','可可','芝麻'];
+const DEMO_CAPS = ['剛洗完澡','吃菜吃到睡著','每天都在發呆','今天很有精神','曬太陽中請勿打擾','偷看鏡頭','在草地上散步',''];
+function demoEntries(c){
+  if (demoStore[c]) return demoStore[c];
+  const r = seeded(c), sp = Object.values(SPECIES).flat();
+  return demoStore[c] = { entries:Array.from({ length:8 }, (_, i) => { const s = sp[Math.floor(r() * sp.length)];
+    return { id:`${c}-x${i}`, user_id:'demo' + i, tortoise_name:DEMO_NAMES[Math.floor(r() * 10)], species:s, caption:DEMO_CAPS[Math.floor(r() * 8)], lv:1 + Math.floor(r() * 15),
+      url:'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(turtleSVG(s).replace('<svg viewBox="0 0 120 80"', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-10 -40 140 175" style="background:hsl(${Math.floor(r() * 360)} 45% 88%)"`)), demo:1, base:Math.floor(r() * 25) }; }), votes:[] };
+}
+const demoAPI = {
+  me:() => 'me',
+  async list(c){ return demoEntries(c).entries; },
+  async myVotes(c){ return demoEntries(c).votes; },
+  async vote(c, id){ const d = demoEntries(c); if (d.votes.length >= VOTES_PER) throw new Error(`每場最多投 ${VOTES_PER} 票`); d.votes.push(id); },
+  async unvote(c, id){ const d = demoEntries(c); d.votes = d.votes.filter(v => v !== id); },
+  async results(c){ const d = demoEntries(c); return Object.fromEntries(d.entries.map(e => [e.id, (e.base || 0) + (d.votes.includes(e.id) ? 1 : 0)])); },
+  async submit(c, blob, meta){ const url = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(blob); }); demoEntries(c).entries.push({ id:`${c}-me`, user_id:'me', url, base:0, ...meta }); },
+  async withdraw(e, c){ const d = demoEntries(c); d.entries = d.entries.filter(x => x.id !== e.id); },
+  async report(){ }
+};
+const API = () => sb ? cloudAPI : demoAPI;
+
+let cv = 'd', ccache = {};
+async function loadContest(c, ended){
+  const k = c.id; ccache[k] = { ...(ccache[k] || {}), loading:true };
+  try {
+    const api = API(), [entries, mine, res] = await Promise.all([api.list(k), api.myVotes(k), ended ? api.results(k) : Promise.resolve(null)]);
+    ccache[k] = { entries, mine, res, loaded:true };
+  } catch(e) { ccache[k] = { err:e.message || '載入失敗' }; }
+  if (tab === 'arena') render();
+}
+function entryCard(e, c, st, ended){
+  const own = e.user_id === API().me(), voted = st.mine.includes(e.id);
+  return `<button class="entry" data-a="c-view" data-id="${e.id}" data-c="${c.id}">
+    <img src="${esc(e.thumb || e.url)}" alt="${esc(e.tortoise_name)}" loading="lazy" onerror="if(this.src!=='${esc(e.url)}')this.src='${esc(e.url)}'">
+    ${ended ? `<span class="vc">${st.res?.[e.id] ?? 0} 票</span>` : own ? '<span class="vc own">你的作品</span>' : voted ? '<span class="vc on">已投 ♥</span>' : ''}
+    <span class="en2"><b>${esc(e.tortoise_name)}</b><small>${esc(e.species || '')}${e.lv ? `・Lv.${e.lv}` : ''}</small></span></button>`;
+}
+function viewContestBlock(c, ended){
+  const st = ccache[c.id];
+  if (!st || (!st.loaded && !st.err)) { if (!st?.loading) loadContest(c, ended); return '<p class="empty">載入中…</p>'; }
+  if (st.err) return `<p class="empty">無法載入：${esc(st.err)}<br><button class="btn ghost" data-a="c-reload" data-id="${c.id}" style="margin-top:10px">重試</button></p>`;
+  let list = st.entries;
+  if (ended) list = [...list].sort((a, b) => (st.res?.[b.id] ?? 0) - (st.res?.[a.id] ?? 0));
+  else list = shuffle(list, seeded((API().me() || 'guest') + c.id));
+  if (!list.length) return '<p class="empty">還沒有人參賽，成為第一個吧！</p>';
+  return `<div class="egrid">${list.map((e, i) => (ended && i < 3 ? `<div class="medal m${i + 1}">${entryCard(e, c, st, true)}</div>` : entryCard(e, c, st, ended))).join('')}</div>`;
+}
+function viewArena(){
+  const demo = !sb, head = `<div class="atop"><h2 style="font-size:24px">龜龜選美</h2><button class="btn ghost" style="min-height:36px;padding:0 12px;font-size:13px" data-a="c-refresh">重新整理</button></div>
+    ${demo ? '<p class="demo">示範模式：下面是範例作品，投稿和投票只存在這次瀏覽。網站接上 Supabase 後，大家的照片和票數才會互通。</p>' : ''}
+    <div class="seg" style="margin-top:8px">${[['d','今日快閃賽'],['w','本週主題賽'],['h','名人堂']].map(([k, l]) => `<button class="${cv === k ? 'on' : ''}" data-a="c-tab" data-id="${k}">${l}</button>`).join('')}</div>`;
+  if (cv === 'h') {
+    const ds = [contestOf('d', -1), contestOf('w', -1)];
+    return head + ds.map(c => `<section class="panel"><div class="ph"><h2>${c.kind === 'd' ? '昨日' : '上週'}「${c.theme}」</h2><small style="color:var(--mut)">${c.date.replaceAll('-', '/')}</small></div>${viewContestBlock(c, true)}</section>`).join('');
+  }
+  const c = contestOf(cv), st = ccache[c.id], me = API().me(), mine = st?.entries?.find(e => e.user_id === me), left = VOTES_PER - (st?.mine?.length || 0);
+  const canPlay = demo || user;
+  return head + `<section class="stage">
+      <small>${c.label}・${c.kind === 'd' ? c.date.replaceAll('-', '/') : c.date.replaceAll('-', '/') + ' 起一週'}</small>
+      <h1>${c.theme}</h1>
+      <p>還剩 ${leftText(c.end)}・${st?.entries ? st.entries.length + ' 件作品・' : ''}你還有 ${Math.max(0, left)} 票</p>
+      ${!canPlay ? '<button class="btn light" data-a="c-login">登入後參賽和投票</button>' : mine ? `<button class="btn light" data-a="c-view" data-id="${mine.id}" data-c="${c.id}">查看我的參賽作品</button>` : `<button class="btn light" data-a="c-enter">參加比賽</button>`}
+    </section>
+    <section class="panel"><div class="ph"><h2>參賽作品</h2><small style="color:var(--mut)">點照片放大・每場最多投 ${VOTES_PER} 票</small></div>${viewContestBlock(c, false)}
+    <p class="hint">票數在比賽結束後才公布，作品順序每個人看到的都不同，避免跟風。結果會放在「名人堂」。</p></section>`;
+}
+function findEntry(cid, id){ return ccache[cid]?.entries?.find(e => e.id === id); }
+function openEntry(cid, id){
+  const e = findEntry(cid, id); if (!e) return; const st = ccache[cid], c = cid.startsWith('d') ? contestOf('d') : contestOf('w');
+  const ended = c.id !== cid, own = e.user_id === API().me(), voted = st.mine.includes(e.id);
+  openModal(`<img class="big" src="${esc(e.url)}" alt="">
+    <h2 style="margin:12px 0 2px">${esc(e.tortoise_name)}</h2><p style="margin:0;color:var(--mut)">${esc(e.species || '')}${e.lv ? `・照護等級 Lv.${e.lv}` : ''}</p>
+    ${e.caption ? `<p style="margin:8px 0 0">${esc(e.caption)}</p>` : ''}
+    ${ended ? `<p style="font-weight:800;font-size:20px;margin:10px 0 0">${st.res?.[e.id] ?? 0} 票</p>` : ''}
+    <div class="mbtns">${own && !ended ? `<button class="btn danger" data-a="c-withdraw" data-id="${e.id}" data-c="${cid}">撤回作品</button>` : !own ? `<button class="btn ghost" data-a="c-report" data-id="${e.id}" data-c="${cid}">檢舉</button>` : ''}
+      <button class="btn ghost" data-a="close">關閉</button>
+      ${!ended && !own ? `<button class="btn ${voted ? 'ghost' : ''}" data-a="c-vote" data-id="${e.id}" data-c="${cid}">${voted ? '收回這票' : '♥ 投給牠'}</button>` : ''}</div>`);
+}
+async function doVote(cid, id){
+  if (sb && !user) return toast('請先到「帳號」登入');
+  const st = ccache[cid], voted = st.mine.includes(id);
+  if (!voted && st.mine.length >= VOTES_PER) return toast(`每場最多 ${VOTES_PER} 票，可以先收回其他票`);
+  try { voted ? await API().unvote(cid, id) : await API().vote(cid, id); st.mine = voted ? st.mine.filter(v => v !== id) : [...st.mine, id]; sfx(voted ? 'unselect' : 'select'); toast(voted ? '已收回' : '投票成功 ♥'); closeModal(); render(); }
+  catch(e) { toast(e.message || '投票失敗'); }
+}
+let pendingPhoto = null;
+function openEnter(){
+  const c = contestOf(cv); pendingPhoto = null;
+  openModal(`<h2>參加「${c.theme}」</h2>
+    <label class="f">參賽的龜<select id="e-t">${state.tortoises.map(t => `<option value="${t.id}" ${t.id === state.activeId ? 'selected' : ''}>${esc(t.name)}${t.species ? '（' + esc(t.species) + '）' : ''}</option>`).join('')}</select></label>
+    <div class="ph" style="margin:4px 0 10px"><div id="e-prev" class="eprev">還沒選照片</div><label class="btn ghost" style="display:inline-flex;align-items:center">選擇照片<input type="file" accept="image/*" id="e-file" hidden></label></div>
+    <label class="f">一句話介紹（選填）<input id="e-cap" maxlength="40" placeholder="例如：剛泡完澡，一臉滿足"></label>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-bottom:12px"><input type="checkbox" id="e-ok" style="width:20px;height:20px;flex:none">這是我自己拍的照片，主角是龜，沒有拍到其他人的臉或個人資料。</label>
+    <p class="hint" style="margin-top:0">照片會壓縮後公開給所有使用者看，每場比賽只能投稿一次，結束前可以撤回。</p>
+    <div class="mbtns"><button class="btn ghost" data-a="close">取消</button><button class="btn" data-a="c-submit" id="e-go">送出參賽</button></div>`);
+  $('#e-file').onchange = async ev => { const f = ev.target.files[0]; if (!f) return;
+    try { pendingPhoto = await shrinkPhoto(f, 900, .78); $('#e-prev').innerHTML = `<img src="${URL.createObjectURL(pendingPhoto)}" alt="">`; $('#e-prev').insertAdjacentHTML('beforeend', `<small>${Math.round(pendingPhoto.size / 1024)} KB</small>`); }
+    catch(e) { toast('這張圖片無法讀取'); } };
+}
+function shrinkPhoto(file, max, q){
+  return new Promise((ok, no) => { const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => { const s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); c.toBlob(b => b ? ok(b) : no(), 'image/jpeg', q); };
+    img.onerror = no; img.src = url; });
+}
+async function submitEntry(){
+  const c = contestOf(cv), t = state.tortoises.find(x => x.id === $('#e-t').value);
+  if (!pendingPhoto) return toast('請先選一張照片');
+  if (!$('#e-ok').checked) return toast('請勾選確認事項');
+  const b = $('#e-go'); b.disabled = true; b.textContent = '上傳中…';
+  try { const thumb = await shrinkPhoto(pendingPhoto, 400, .72); await API().submit(c.id, pendingPhoto, { tortoise_name:t.name, species:t.species || '', caption:$('#e-cap').value.trim(), lv:lvOf(t.xp) }, thumb);
+    closeModal(); toast('參賽成功！'); sfx('levelup'); ccache[c.id] = null; render(); }
+  catch(e) { b.disabled = false; b.textContent = '送出參賽'; toast(/duplicate|unique/i.test(e.message) ? '這場比賽你已經投稿過了' : (e.message || '上傳失敗')); }
+}
+
+/* ---------- 帳號 ---------- */
+function viewAccount(){
+  const kb = (new Blob([JSON.stringify(state)]).size / 1024).toFixed(0);
+  let cloud;
+  if (!sb) cloud = `<p>目前是<b>本機模式</b>：資料只存在這個瀏覽器。</p><p class="hint">網站管理者在程式開頭填入 Supabase 網址與金鑰後，這裡就會出現登入／註冊，資料會自動同步到雲端。</p>`;
+  else if (!user) cloud = `<p>登入後資料會自動備份到雲端，換手機也能找回。</p>
+    <label class="f">Email<input type="email" id="a-mail" autocomplete="email"></label><label class="f">密碼（至少 6 碼）<input type="password" id="a-pw" autocomplete="current-password"></label>
+    <div class="row"><button class="btn" data-a="login">登入</button><button class="btn ghost" data-a="signup">註冊新帳號</button></div><p class="hint">${esc(syncMsg)}</p>`;
+  else cloud = `<p>已登入：<b>${esc(user.email || '匿名帳號')}</b></p><p class="hint">${esc(syncMsg || '資料變更後會自動同步')}</p>
+    <div class="row"><button class="btn" data-a="sync">立即同步</button><button class="btn ghost" data-a="logout">登出</button><button class="btn danger" data-a="del-cloud">刪除雲端資料</button></div>`;
+  return `<div class="atop"><h2 style="font-size:24px">帳號與資料</h2></div>
+    <section class="panel acc"><h2>雲端帳號</h2>${cloud}</section>
+    <section class="panel acc"><h2>備份</h2><p>目前資料大小約 ${kb} KB${localOK ? '' : '（⚠ 這個瀏覽器無法本機儲存，請記得匯出備份）'}。</p>
+      <div class="row"><button class="btn ghost" data-a="export">匯出備份</button><button class="btn ghost" data-a="import">匯入備份</button></div></section>
+    <section class="panel acc"><h2>重置</h2><p class="hint" style="margin-top:0">清除這台裝置上的所有烏龜、紀錄和卡牌。</p><div class="row"><button class="btn danger" data-a="reset">清除全部資料</button></div></section>`;
+}
+async function auth(kind){
+  const email = $('#a-mail').value.trim(), password = $('#a-pw').value;
+  if (!email || password.length < 6) return toast('請輸入 Email 和至少 6 碼密碼');
+  const fn = kind === 'signup' ? sb.auth.signUp({ email, password }) : sb.auth.signInWithPassword({ email, password });
+  const { data, error } = await fn;
+  if (error) return toast(error.message);
+  if (kind === 'signup' && !data.session) toast('請到信箱點確認連結，再回來登入');
+}
+function exportData(){
+  const json = JSON.stringify(state);
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], { type:'application/json' })); a.download = `龜龜日記備份_${localDate()}.json`; a.click(); } catch(e) {}
+  openModal(`<h2>匯出備份</h2><p class="hint" style="margin-top:0">若沒有自動下載，請複製下面全部文字，存到記事本。</p><textarea id="exp" readonly>${esc(json)}</textarea><div class="mbtns"><button class="btn ghost" data-a="close">關閉</button><button class="btn" data-a="copy">複製</button></div>`);
+}
+function importData(){
+  openModal(`<h2>匯入備份</h2><p class="hint" style="margin-top:0">選擇備份檔，或貼上備份文字。匯入會取代目前的資料。</p><input type="file" accept=".json,application/json" id="imp-f" style="margin-bottom:10px"><textarea id="imp"></textarea><div class="mbtns"><button class="btn ghost" data-a="close">取消</button><button class="btn" data-a="do-import">匯入</button></div>`);
+  $('#imp-f').onchange = async e => { const f = e.target.files[0]; if (f) $('#imp').value = await f.text(); };
+}
+
+/* ---------- 主繪製與事件 ---------- */
+function render(){
+  document.documentElement.style.setProperty('--accent', THEMES[cur().theme][1]);
+  if (chart) { chart.destroy(); chart = null; }
+  $('#view').innerHTML = tab === 'diary' ? viewDiary() : tab === 'arena' ? viewArena() : viewAccount();
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  if (tab === 'diary') drawChart();
+}
+const ACT = {
+  switch:id => { state.activeId = id; save(); render(); }, tortoise:id => openTortoise(id), record:id => openRecord(id), 'save-record':id => saveRecord(id),
+  'del-record':id => ask('確定刪除這筆紀錄？', '刪除', () => { const t = cur(); state.records[t.id] = state.records[t.id].filter(r => r.id !== id); save(); closeModal(); render(); }),
+  metric:id => { metric = id; render(); }, range:id => { range = id === 'all' ? 'all' : +id; render(); }, care:id => logCare(id),
+  swatch:id => { window._editT.theme = id; document.querySelectorAll('.swatch button').forEach(b => b.classList.toggle('on', b.dataset.id === id)); },
+  'save-tortoise':() => saveTortoise(),
+  'del-tortoise':id => ask('確定刪除這隻烏龜和牠的所有紀錄？', '刪除', () => { state.tortoises = state.tortoises.filter(t => t.id !== id); delete state.records[id]; delete state.care[id]; state.activeId = state.tortoises[0].id; save(); closeModal(); render(); }),
+  close:() => closeModal(), 'ask-yes':() => { closeModal(); askYes && askYes(); }, 'ask-no':() => { closeModal(); askNo && askNo(); },
+  'c-tab':id => { cv = id; render(); }, 'c-refresh':() => { ccache = {}; render(); }, 'c-reload':id => { ccache[id] = null; render(); },
+  'c-login':() => { tab = 'account'; render(); scrollTo(0, 0); }, 'c-enter':() => openEnter(), 'c-submit':() => submitEntry(),
+  'c-view':(id, c) => openEntry(c, id), 'c-vote':(id, c) => doVote(c, id),
+  'c-report':(id, c) => ask('檢舉這張照片？被多人檢舉的作品會自動隱藏。', '檢舉', async () => { try { await API().report(id); toast('已收到檢舉，謝謝'); } catch(e) { toast(e.message); } }),
+  'c-withdraw':(id, c) => ask('確定撤回參賽作品？照片會一併刪除。', '撤回', async () => { try { await API().withdraw(findEntry(c, id), c); ccache[c] = null; toast('已撤回'); render(); } catch(e) { toast(e.message); } }),
+  login:() => auth('login'), signup:() => auth('signup'), sync:() => pull(), logout:async () => { await sb.auth.signOut(); syncMsg = ''; render(); },
+  'del-cloud':() => ask('確定刪除雲端上的所有資料並登出？本機資料會保留。', '刪除', async () => { await sb.from('user_data').delete().eq('user_id', user.id); state.owner = ''; await sb.auth.signOut(); toast('雲端資料已刪除'); render(); }),
+  export:() => exportData(), import:() => importData(),
+  copy:async () => { try { await navigator.clipboard.writeText($('#exp').value); toast('已複製'); } catch(e) { $('#exp').select(); toast('請手動長按複製'); } },
+  'do-import':() => { try { const s = JSON.parse($('#imp').value); if (!s.tortoises?.length || !s.game) throw 0; state = s; state.owner = user?.id || ''; save(); closeModal(); render(); toast('匯入完成'); } catch(e) { toast('備份內容格式不對'); } },
+  reset:() => ask('確定清除這台裝置上的全部資料？此動作無法復原。', '全部清除', () => { const o = state.owner; state = defaultState(); state.owner = o; save(); render(); toast('已重置'); })
+};
+document.addEventListener('click', e => {
+  const tb = e.target.closest('#tabs button'); if (tb) { tab = tb.dataset.tab; render(); scrollTo(0, 0); return; }
+  if (e.target.id === 'modal') return closeModal();
+  const el = e.target.closest('[data-a]'); if (!el) return;
+  const f = ACT[el.dataset.a]; if (f) { e.preventDefault(); f(el.dataset.id, el.dataset.c); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+(async () => { await load(); render(); await initAuth(); render(); })();
+}
+</script>
+</body>
+</html>
