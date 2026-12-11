@@ -679,7 +679,8 @@ async function certImage({ c, e, v, rank }){
   x.fillStyle = GOLD; x.beginPath(); x.moveTo(bx - 40, by + 30); x.lineTo(bx - 60, by + 120); x.lineTo(bx - 25, by + 100); x.lineTo(bx - 10, by + 135); x.lineTo(bx, by + 40); x.fill();
   x.beginPath(); x.moveTo(bx + 40, by + 30); x.lineTo(bx + 60, by + 120); x.lineTo(bx + 25, by + 100); x.lineTo(bx + 10, by + 135); x.lineTo(bx, by + 40); x.fill();
   x.beginPath(); x.arc(bx, by, 78, 0, 7); x.fillStyle = GOLD; x.fill(); x.lineWidth = 6; x.strokeStyle = '#fff8'; x.stroke();
-  x.fillStyle = '#fff'; x.font = F(900, 30); x.fillText('第', bx, by - 34); x.font = F(900, 64); x.fillText(['', '一', '二', '三'][rank], bx, by + 8); x.font = F(900, 30); x.fillText('名', bx, by + 50);
+  x.beginPath(); x.arc(bx, by, 62, 0, 7); x.lineWidth = 2; x.strokeStyle = '#fff9'; x.setLineDash([4, 5]); x.stroke(); x.setLineDash([]);
+  x.fillStyle = '#fff'; x.font = F(700, 18); x.fillText('★ ★ ★', bx, by - 42); x.font = `900 80px Georgia,"Times New Roman",serif`; x.fillText(rank, bx, by + 2); x.font = F(900, 20); x.fillText(`第${['', '一', '二', '三'][rank]}名`, bx, by + 46);
   // 內文
   const kind = c.kind === 'd' ? '每日快閃賽' : '每週主題賽', d = c.date.split('-').map(Number);
   x.fillStyle = '#3a2c1c'; x.font = F(900, 64); let nm = e.tortoise_name; while (x.measureText(nm).width > W - 200 && nm.length > 1) nm = nm.slice(0, -1); x.fillText(nm, W / 2, 1170);
