@@ -758,7 +758,7 @@ function hallBlock(c){
   if (!st || (!st.loaded && !st.err)) { if (!st?.loading) loadContest(c, true); return head + '<p style="padding:20px 0;opacity:.8">載入中…</p></div>'; }
   if (st.err) return head + `<p style="padding:16px 0">無法載入：${esc(st.err)}</p></div>`;
   const all = ranked(c), top = all.filter(x => x.v > 0 && x.rank <= 3).slice(0, 3), rest = all.filter(x => !top.includes(x));
-  const slot = (x, i) => `<div class="pd p${i + 1}">${x ? `<span class="pcrown">${i ? MEDAL[x.rank] : '👑'}</span>${entryCard(x.e, c, st, true)}` : `<span class="pcrown" style="opacity:.4">${MEDAL[i + 1]}</span><div class="empty2">虛位以待</div>`}<div class="ped">${i + 1}<small>${x ? x.v + ' 票' : '—'}</small></div></div>`;
+  const slot = (x, i) => `<div class="pd p${i + 1}">${x ? `<span class="pcrown">${i ? MEDAL[i + 1] : '👑'}</span>${entryCard(x.e, c, st, true)}` : `<span class="pcrown" style="opacity:.4">${MEDAL[i + 1]}</span><div class="empty2">虛位以待</div>`}<div class="ped">${i + 1}<small>${x ? x.v + ' 票' : '—'}</small></div></div>`;
   return head + `<div class="podium">${[1, 0, 2].map(i => slot(top[i], i)).join('')}</div></div>
     <section class="panel hofb">${!all.length ? '<p class="empty">這場沒有人參賽</p>' : rest.length ? `<div class="ph"><h2 style="font-size:16px">其他參賽作品</h2><small style="color:var(--mut)">${all.length} 件作品</small></div><div class="egrid">${rest.map(x => entryCard(x.e, c, st, true)).join('')}</div>` : `<p class="hint" style="margin:0">共 ${all.length} 件作品，得票的前三名站上頒獎台 🎉</p>`}</section>`;
 }
