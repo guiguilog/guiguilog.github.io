@@ -655,7 +655,7 @@ function certInfo(cid, id){
   return r && r.v > 0 && r.rank <= 3 && r.e.user_id === API().me() ? { c, ...r } : null;
 }
 async function certImage({ c, e, v, rank }){
-  const W = 1080, H = 1400, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  const W = 1080, H = 1610, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
   const F = (w, z) => `${w} ${z}px "PingFang TC","Noto Sans TC","Microsoft JhengHei",serif`;
   const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect(X, Y, w, h, r); };
   const GOLD = ['', '#c9961f', '#8d969f', '#a8673a'][rank];
@@ -664,33 +664,33 @@ async function certImage({ c, e, v, rank }){
   x.strokeStyle = gg; x.lineWidth = 22; x.strokeRect(30, 30, W - 60, H - 60); x.lineWidth = 4; x.strokeRect(62, 62, W - 124, H - 124);
   x.fillStyle = gg; [[62, 62], [W - 62, 62], [62, H - 62], [W - 62, H - 62]].forEach(([a, b]) => { x.beginPath(); x.arc(a, b, 22, 0, 7); x.fill(); });
   x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.font = F(400, 40); x.fillText('🐢', W / 2, 130);
-  x.fillStyle = '#5a3d12'; x.font = F(900, 120); x.fillText('獎　狀', W / 2, 230);
-  x.font = F(600, 26); x.globalAlpha = .55; x.fillText('C E R T I F I C A T E   O F   A W A R D', W / 2, 315); x.globalAlpha = 1;
+  x.font = F(400, 36); x.fillText('🐢', W / 2, 115);
+  x.fillStyle = '#5a3d12'; x.font = F(900, 104); x.fillText('獎　狀', W / 2, 195);
+  x.font = F(600, 26); x.globalAlpha = .55; x.fillText('C E R T I F I C A T E   O F   A W A R D', W / 2, 268); x.globalAlpha = 1;
   // 照片
-  const px = W / 2 - 230, py = 370, pw = 460, ph = 460;
+  const pw = 820, ph = 760, px = (W - pw) / 2, py = 320;
   x.fillStyle = gg; rr(px - 14, py - 14, pw + 28, ph + 28, 30); x.fill();
   try { const im = await new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = no; i.src = e.url; });
     const s = Math.max(pw / im.width, ph / im.height), w = im.width * s, h = im.height * s;
     x.save(); rr(px, py, pw, ph, 20); x.clip(); x.drawImage(im, px + (pw - w) / 2, py + (ph - h) / 2, w, h); x.restore();
   } catch(err) { x.fillStyle = '#fff'; rr(px, py, pw, ph, 20); x.fill(); x.font = F(400, 160); x.fillStyle = '#5a3d12'; x.fillText('🐢', W / 2, py + ph / 2); }
   // 名次徽章
-  const bx = px + pw + 4, by = py + ph - 10;
+  const bx = px + pw - 40, by = py + ph - 30;
   x.fillStyle = GOLD; x.beginPath(); x.moveTo(bx - 40, by + 30); x.lineTo(bx - 60, by + 120); x.lineTo(bx - 25, by + 100); x.lineTo(bx - 10, by + 135); x.lineTo(bx, by + 40); x.fill();
   x.beginPath(); x.moveTo(bx + 40, by + 30); x.lineTo(bx + 60, by + 120); x.lineTo(bx + 25, by + 100); x.lineTo(bx + 10, by + 135); x.lineTo(bx, by + 40); x.fill();
   x.beginPath(); x.arc(bx, by, 78, 0, 7); x.fillStyle = GOLD; x.fill(); x.lineWidth = 6; x.strokeStyle = '#fff8'; x.stroke();
   x.fillStyle = '#fff'; x.font = F(900, 30); x.fillText('第', bx, by - 34); x.font = F(900, 64); x.fillText(['', '一', '二', '三'][rank], bx, by + 8); x.font = F(900, 30); x.fillText('名', bx, by + 50);
   // 內文
   const kind = c.kind === 'd' ? '每日快閃賽' : '每週主題賽', d = c.date.split('-').map(Number);
-  x.fillStyle = '#3a2c1c'; x.font = F(900, 64); let nm = e.tortoise_name; while (x.measureText(nm).width > W - 200 && nm.length > 1) nm = nm.slice(0, -1); x.fillText(nm, W / 2, 905);
-  x.font = F(500, 30); x.fillStyle = '#3a2c1c99'; x.fillText(e.species || '', W / 2, 960);
+  x.fillStyle = '#3a2c1c'; x.font = F(900, 64); let nm = e.tortoise_name; while (x.measureText(nm).width > W - 200 && nm.length > 1) nm = nm.slice(0, -1); x.fillText(nm, W / 2, 1170);
+  x.font = F(500, 30); x.fillStyle = '#3a2c1c99'; x.fillText(e.species || '', W / 2, 1222);
   const body = `於龜龜日記${kind}「${c.theme}」中榮獲第${['', '一', '二', '三'][rank]}名（${v} 票），表現優異，特頒此狀，以資鼓勵。`;
   x.fillStyle = '#3a2c1c'; x.font = F(600, 38); const lines = []; let ln = '';
   for (const ch of body) { if (x.measureText(ln + ch).width > W - 240) { lines.push(ln); ln = ''; } ln += ch; } lines.push(ln);
-  lines.forEach((l, i) => x.fillText(l, W / 2, 1040 + i * 58));
-  x.font = F(700, 30); x.fillText(`龜龜日記 評審團`, W / 2, 1215);
-  x.font = F(500, 28); x.fillStyle = '#3a2c1c99'; x.fillText(c.kind === 'd' ? `${d[0]} 年 ${d[1]} 月 ${d[2]} 日` : `${d[0]} 年 ${d[1]} 月 ${d[2]} 日 當週`, W / 2, 1260);
-  x.font = F(700, 24); x.fillText('guiguilog.github.io', W / 2, 1310);
+  lines.forEach((l, i) => x.fillText(l, W / 2, 1290 + i * 54));
+  x.font = F(700, 30); x.fillText(`龜龜日記 評審團`, W / 2, 1445);
+  x.font = F(500, 28); x.fillStyle = '#3a2c1c99'; x.fillText(c.kind === 'd' ? `${d[0]} 年 ${d[1]} 月 ${d[2]} 日` : `${d[0]} 年 ${d[1]} 月 ${d[2]} 日 當週`, W / 2, 1488);
+  x.font = F(700, 24); x.fillText('guiguilog.github.io', W / 2, 1530);
   return new Promise(ok => cv.toBlob(ok, 'image/png'));
 }
 async function downloadCert(cid, id){
