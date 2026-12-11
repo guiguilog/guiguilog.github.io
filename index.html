@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>龜龜日記</title>
-<meta name="claude:search" content="龜龜日記是陸龜成長紀錄網頁 App，可記錄體重、背甲、腹甲並畫出成長曲線，還有照護打卡。內建卡牌小遊戲龜龜競技場，用剪刀石頭布減一玩法和電腦對戰、抽卡、收集陸龜卡。溫暖的龜殼色系、手機優先的介面，類似寵物紀錄 App 加上收集卡牌遊戲。">
+<meta name="claude:search" content="龜龜日記是陸龜成長紀錄網頁 App，可記錄體重、背甲、腹甲並畫出成長曲線，還有照護打卡。還有龜龜選美比賽，可上傳照片參賽、互相投票。溫暖的龜殼色系、手機優先的介面。">
 <meta name="theme-color" content="#8a6a4f">
 <style>
 /* VOICE 溫暖、親切，像寵物手帳
@@ -276,8 +276,9 @@ const SFX = {
 };
 function sfx(n){ if (!state || state.game.mute) return; try { actx ??= new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); SFX[n](actx.currentTime + .01); } catch(e) {} }
 const PACKS = [ {name:'普通卡包',cost:10,n:1,odds:{platinum:5,gold:15,silver:30,bronze:50}}, {name:'高級卡包',cost:50,n:3,odds:{platinum:20,gold:40,silver:40}} ];
-const CARE = [ ['feed','餵食'], ['sun','曬太陽'], ['bath','泡澡'], ['nail','修指甲'] ];
+const CARE = [ ['feed','餵食'], ['sun','曬太陽'], ['bath','泡澡'], ['poop','排便/排酸'] ];
 const METRICS = { weight:['體重','g'], carapace:['背甲','cm'], plastron:['腹甲','cm'] };
+const morder = () => { const o = (state && state.metricOrder) || []; return o.length === 3 && o.every(k => METRICS[k]) ? o : Object.keys(METRICS); };
 const rollRar = odds => { let r = Math.random()*100; for (const k of RORDER) { if (!odds[k]) continue; if ((r -= odds[k]) < 0) return k; } return 'bronze'; };
 const makeCard = rar => ({ id:uid(), name:pick(POOL[rar]), rarity:rar, element:pick(Object.keys(ELEM)), power:RAR[rar].base + rnd(10) });
 
@@ -345,10 +346,10 @@ let askYes, askNo;
 function ask(msg, yes, onYes, no = '取消', onNo){ askYes = onYes; askNo = onNo; openModal(`<p style="margin:0 0 16px">${esc(msg)}</p><div class="mbtns"><button class="btn ghost" data-a="ask-no">${esc(no)}</button><button class="btn" data-a="ask-yes">${esc(yes)}</button></div>`); }
 
 /* ---------- 日記 ---------- */
-let tab = 'diary', metric = 'weight', range = 10, chart = null;
+let tab = 'diary', metric = null, range = 10, chart = null;
 const stat = (k, v) => `<div class="stat"><span>${METRICS[k][0]}</span>${+v > 0 ? `<b>${+v}</b><small>${METRICS[k][1]}</small>` : '<b>-</b>'}</div>`;
 function viewDiary(){
-  const t = cur(), recs = sortedRecs(t.id), last = recs[0] || {}, careLog = state.care[t.id];
+  const t = cur(), recs = sortedRecs(t.id), last = recs[0] || {}, careLog = state.care[t.id], mo = morder(); metric ??= mo[0];
   return `<header class="hero">
     <div class="tsel">${state.tortoises.map(x => `<button class="chip ${x.id === t.id ? 'on' : ''}" data-a="switch" data-id="${x.id}">${esc(x.name)}</button>`).join('')}<button class="chip" data-a="tortoise" aria-label="新增烏龜">＋ 新增</button></div>
     <div class="hrow"><div class="avatar" data-a="tortoise" data-id="${t.id}">${t.avatar ? `<img src="${t.avatar}" alt="">` : turtleSVG(t.species)}</div>
@@ -356,16 +357,16 @@ function viewDiary(){
       <button class="icon" data-a="tortoise" data-id="${t.id}">設定</button></div>
     ${(() => { const l = lvOf(t.xp), lo = xpFloor(l), hi = xpFloor(l + 1), pc = l >= 30 ? 100 : Math.round((t.xp - lo) / (hi - lo) * 100); return `<div class="xp"><div><b>照護等級 Lv.${l}</b><span>${l >= 30 ? '已滿級' : `經驗 ${t.xp - lo}/${hi - lo}`}</span></div><div class="bar"><i style="width:${pc}%"></i></div></div>`; })()}
   </header>
-  <section class="stats">${stat('weight', last.weight)}${stat('carapace', last.carapace)}${stat('plastron', last.plastron)}</section>
-  <section class="panel"><div class="ph"><h2>成長曲線</h2></div>
-    <div class="seg">${Object.keys(METRICS).map(k => `<button class="${k === metric ? 'on' : ''}" data-a="metric" data-id="${k}">${METRICS[k][0]}</button>`).join('')}</div>
+  <section class="stats">${mo.map(k => stat(k, last[k])).join('')}</section>
+  <section class="panel"><div class="ph"><h2>成長曲線</h2><button class="btn ghost" data-a="order" style="min-height:36px;padding:0 12px;font-size:14px">調整順序</button></div>
+    <div class="seg">${mo.map(k => `<button class="${k === metric ? 'on' : ''}" data-a="metric" data-id="${k}">${METRICS[k][0]}</button>`).join('')}</div>
     <div class="seg">${[5,10,15,30,'all'].map(r => `<button class="${r === range ? 'on' : ''}" data-a="range" data-id="${r}">${r === 'all' ? '全部' : '近' + r + '筆'}</button>`).join('')}</div>
     <div class="chartbox"><canvas id="chart"></canvas><p class="empty" id="chart-empty" hidden>還沒有${METRICS[metric][0]}資料</p></div></section>
   <section class="panel"><div class="ph"><h2>每日任務</h2><small style="color:var(--mut)">每項 +10 經驗</small></div>
     <div class="care">${CARE.map(([k, l]) => { const lastC = careLog.filter(c => c.type === k).sort((a, b) => b.date.localeCompare(a.date))[0]; const done = lastC?.date === localDate(); return `<button data-a="care" data-id="${k}" style="${done ? 'border-color:var(--accent);color:var(--accent)' : ''}">${done ? '✓ ' : ''}${l}<small>${lastC ? daysAgo(lastC.date) : '尚無紀錄'}</small></button>`; }).join('')}</div>
     <div class="tasks"><span>新增測量紀錄（每天一次）<b>+15 經驗</b></span><span>照護等級會顯示在選美參賽作品上</span></div></section>
   <section class="panel"><div class="ph"><h2>測量紀錄</h2><button class="btn" data-a="record">＋ 新增</button></div>
-    ${recs.length ? `<div class="rec head"><span>日期</span><span>體重 g</span><span>背甲 cm</span><span>腹甲 cm</span></div>` + recs.map(r => `<div class="rec" data-a="record" data-id="${r.id}"><span>${r.date.replaceAll('-', '/')}</span><span>${+r.weight > 0 ? +r.weight : '-'}</span><span>${+r.carapace > 0 ? +r.carapace : '-'}</span><span>${+r.plastron > 0 ? +r.plastron : '-'}</span></div>`).join('') : '<p class="empty">還沒有紀錄，按「新增」記下第一筆吧！</p>'}
+    ${recs.length ? `<div class="rec head"><span>日期</span>${mo.map(k => `<span>${METRICS[k][0]} ${METRICS[k][1]}</span>`).join('')}</div>` + recs.map(r => `<div class="rec" data-a="record" data-id="${r.id}"><span>${r.date.replaceAll('-', '/')}</span>${mo.map(k => `<span>${+r[k] > 0 ? +r[k] : '-'}</span>`).join('')}</div>`).join('') : '<p class="empty">還沒有紀錄，按「新增」記下第一筆吧！</p>'}
     <p class="hint">點一下紀錄可以編輯或刪除。每週第一次新增紀錄 +10 💎。</p></section>`;
 }
 function drawChart(){
@@ -384,7 +385,7 @@ function openRecord(id){
   const inp = (k, l) => `<label class="f">${l}<input type="number" inputmode="decimal" step="0.1" min="0" id="f-${k}" value="${+r[k] > 0 ? +r[k] : ''}" placeholder="可留空"></label>`;
   openModal(`<h2>${id ? '編輯' : '新增'}紀錄・${esc(t.name)}</h2>
     <label class="f">日期<input type="date" id="f-date" value="${r.date}" max="${localDate()}"></label>
-    ${inp('weight', '體重 (g)')}${inp('carapace', '背甲 (cm)')}${inp('plastron', '腹甲 (cm)')}
+    ${morder().map(k => inp(k, `${METRICS[k][0]} (${METRICS[k][1]})`)).join('')}
     <div class="mbtns">${id ? `<button class="btn danger" data-a="del-record" data-id="${id}">刪除</button>` : ''}<button class="btn ghost" data-a="close">取消</button><button class="btn" data-a="save-record" data-id="${id || ''}">儲存</button></div>`);
 }
 function saveRecord(id){
@@ -402,6 +403,12 @@ function logCare(k){
   log.push({ id:uid(), date:d, type:k }); if (log.length > 400) log.splice(0, log.length - 400);
   toast(CARE.find(c => c[0] === k)[1] + ' 完成　+10 經驗'); addXP(t, 10); save(); render();
 }
+function openOrder(o){
+  window._ord = o = o || [...morder()];
+  openModal(`<h2>調整數據順序</h2><p class="hint" style="margin-top:0">會套用到數據卡、成長曲線和測量紀錄。</p>
+    ${o.map((k, i) => `<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-top:${i ? '1px solid var(--line)' : '0'}"><b style="flex:1">${i + 1}. ${METRICS[k][0]}</b><button class="btn ghost" style="min-width:44px;padding:0" data-a="ord-mv" data-id="${i}" data-c="-1" ${i ? '' : 'disabled'} aria-label="上移">↑</button><button class="btn ghost" style="min-width:44px;padding:0" data-a="ord-mv" data-id="${i}" data-c="1" ${i < o.length - 1 ? '' : 'disabled'} aria-label="下移">↓</button></div>`).join('')}
+    <div class="mbtns"><button class="btn ghost" data-a="close">取消</button><button class="btn" data-a="ord-save">儲存</button></div>`);
+}
 let pendingAvatar = null;
 function openTortoise(id){
   const t = id ? state.tortoises.find(x => x.id === id) : newTortoise(''); pendingAvatar = t.avatar; window._editT = { isNew:!id, t };
@@ -411,7 +418,6 @@ function openTortoise(id){
     <label class="f">名字<input id="t-name" value="${esc(t.name)}" maxlength="20" placeholder="例如：西龜"></label>
     <label class="f">品種（從清單選，或直接打字）${speciesSelect(t.species)}<input id="t-sp" value="${esc(t.species)}" maxlength="20" placeholder="清單沒有的話可以自己輸入" style="margin-top:8px"></label>
     <label class="f">生日（用來算年齡，可留空）<input type="date" id="t-birth" value="${t.birth}" max="${localDate()}"></label>
-    <label class="f">競技場中的屬性<select id="t-el">${Object.entries(ELEM).map(([k, [l, i]]) => `<option value="${k}" ${k === t.heroEl ? 'selected' : ''}>${i} ${l}</option>`).join('')}</select></label>
     <div style="font-size:14px;color:var(--mut)">主題色</div>
     <div class="swatch">${Object.entries(THEMES).map(([k, [l, c]]) => `<button aria-label="${l}" title="${l}" class="${k === t.theme ? 'on' : ''}" style="background:${c}" data-a="swatch" data-id="${k}"></button>`).join('')}</div>
     <div class="mbtns">${id && state.tortoises.length > 1 ? `<button class="btn danger" data-a="del-tortoise" data-id="${id}">刪除</button>` : ''}<button class="btn ghost" data-a="close">取消</button><button class="btn" data-a="save-tortoise">儲存</button></div>`);
@@ -428,7 +434,7 @@ function squareThumb(file, size){
 function saveTortoise(){
   const { isNew, t, theme } = window._editT, name = $('#t-name').value.trim();
   if (!name) return toast('請輸入名字');
-  Object.assign(t, { name, species:$('#t-sp').value.trim(), birth:$('#t-birth').value, heroEl:$('#t-el').value, theme, avatar:pendingAvatar || '' });
+  Object.assign(t, { name, species:$('#t-sp').value.trim(), birth:$('#t-birth').value, theme, avatar:pendingAvatar || '' });
   if (isNew) { state.tortoises.push(t); state.records[t.id] = []; state.care[t.id] = []; state.activeId = t.id; }
   save(); closeModal(); render();
 }
@@ -633,7 +639,9 @@ function render(){
 const ACT = {
   switch:id => { state.activeId = id; save(); render(); }, tortoise:id => openTortoise(id), record:id => openRecord(id), 'save-record':id => saveRecord(id),
   'del-record':id => ask('確定刪除這筆紀錄？', '刪除', () => { const t = cur(); state.records[t.id] = state.records[t.id].filter(r => r.id !== id); save(); closeModal(); render(); }),
-  metric:id => { metric = id; render(); }, range:id => { range = id === 'all' ? 'all' : +id; render(); }, care:id => logCare(id),
+  metric:id => { metric = id; render(); }, order:() => openOrder(),
+  'ord-mv':(id, c) => { const o = window._ord, i = +id, j = i + +c; [o[i], o[j]] = [o[j], o[i]]; openOrder(o); },
+  'ord-save':() => { state.metricOrder = [...window._ord]; metric = state.metricOrder[0]; save(); closeModal(); render(); toast('已更新順序'); }, range:id => { range = id === 'all' ? 'all' : +id; render(); }, care:id => logCare(id),
   swatch:id => { window._editT.theme = id; document.querySelectorAll('.swatch button').forEach(b => b.classList.toggle('on', b.dataset.id === id)); },
   'save-tortoise':() => saveTortoise(),
   'del-tortoise':id => ask('確定刪除這隻烏龜和牠的所有紀錄？', '刪除', () => { state.tortoises = state.tortoises.filter(t => t.id !== id); delete state.records[id]; delete state.care[id]; state.activeId = state.tortoises[0].id; save(); closeModal(); render(); }),
