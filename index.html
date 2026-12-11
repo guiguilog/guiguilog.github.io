@@ -170,7 +170,7 @@ button,input,select{font:inherit;color:inherit}
 .pass .pb{display:flex;gap:14px;align-items:center}.pass .pb .avw .avatar{width:72px;height:72px;border-radius:14px}.pass .pb .avw{border-radius:16px}
 .pass dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px;flex:1;min-width:0}.pass dt{opacity:.6;font-size:12px;align-self:center}.pass dd{margin:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px;position:relative}
-.slot{min-height:92px;border-radius:14px;border:2px dashed #8a6d4a66;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;text-align:center;font-size:11px;line-height:1.25;color:#6b5236}
+.slot{font:inherit;cursor:pointer;width:100%;background:transparent;min-height:92px;border-radius:14px;border:2px dashed #8a6d4a66;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px;text-align:center;font-size:11px;line-height:1.25;color:#6b5236}
 .slot b{font-size:30px;line-height:1}.slot.full{border-style:solid}
 .slot.k-d{background:#fff8;border-color:#c9b490}
 .slot.k-w{background:linear-gradient(160deg,#fffbe8,#f1e0b0);border-color:#d3a12a;box-shadow:inset 0 0 0 1px #fff}
@@ -593,12 +593,18 @@ async function sharePassport(){
     openModal(`<h2>龜龜護照</h2><img src="${url}" alt="龜龜護照" style="width:100%;border-radius:14px"><p class="hint">長按圖片可以儲存或分享。</p><div class="mbtns"><button class="btn ghost" data-a="close">關閉</button><a class="btn" href="${url}" download="龜龜護照_${esc(t.name)}.png" style="display:inline-flex;align-items:center;text-decoration:none">下載圖片</a></div>`);
   } catch(e) { toast('產生圖片失敗'); }
 }
+function openShowPicker(){
+  const t = cur(), tr = myTrophies(t), n = (t.showcase || []).filter(c => trophyText(c)).length;
+  openModal(`<h2>選擇護照獎盃</h2><p class="hint" style="margin-top:0">最多放 3 座，已選 ${n} 座。護照會自動照「節日 → 週賽 → 日賽」排列。</p>
+    ${tr.length ? tr.map(x => trophyRow(x, t, 'showcase')).join('') : '<p class="empty">還沒有獎盃。參加選美拿下前三名，就能放進護照！</p>'}
+    <div class="mbtns"><button class="btn" data-a="close">完成</button></div>`);
+}
 function passportHTML(t){
   const show = (t.showcase || []).filter(c => trophyText(c)).sort(trophySort).slice(0, 3), l = lvOf(t.xp);
-  const slot = c => { if (!c) return '<div class="slot">空位<br><small>從下方放入</small></div>';
+  const slot = c => { if (!c) return '<button class="slot" data-a="pick-show">＋<br><small>點我放入獎盃</small></button>';
     const k = c[0], date = c.slice(2, 12), r = c.slice(-1), h = HOLIDAYS[date];
     const label = k === 'h' ? `${h[0]}<br>${h[1]}` : k === 'w' ? `${+date.slice(5, 7)}月週賽<br>${themeFor('w', date)}` : `${+date.slice(5, 7)}/${+date.slice(8)}<br>${themeFor('d', date)}`;
-    return `<div class="slot full k-${k}"><b>${k === 'h' ? h[3] : ''}${MEDAL[r]}</b><span>${label}</span></div>`; };
+    return `<button class="slot full k-${k}" data-a="pick-show"><b>${k === 'h' ? h[3] : ''}${MEDAL[r]}</b><span>${label}</span></button>`; };
   const mrz = ('TL<' + t.id.toUpperCase().replace(/[^A-Z0-9]/g, '') + '<<' + (t.birth || '0000-00-00').replaceAll('-', '') + '<<LV' + l + '<<<<<<<<<<<<<<<<<<<<').slice(0, 44);
   return `<section class="pass"><div class="ph2"><span>🐢 龜龜護照</span><small>TORTOISE PASSPORT</small></div>
     <div class="pb">${avatarHTML(t)}<dl><dt>姓名</dt><dd>${esc(t.name)}</dd><dt>品種</dt><dd>${esc(t.species || '未填寫')}</dd><dt>生日</dt><dd>${t.birth ? t.birth.replaceAll('-', '/') + '・' + ageText(t.birth) : '未填寫'}</dd><dt>等級</dt><dd>照護 Lv.${l}${TITLES[t.title] ? '・' + TITLES[t.title][0] : ''}</dd></dl></div>
@@ -808,14 +814,12 @@ function viewAccount(){
     <div class="row"><button class="btn" data-a="login">登入</button><button class="btn ghost" data-a="signup">註冊新帳號</button></div><p class="hint">${esc(syncMsg)}</p>`;
   else cloud = `<p>已登入：<b>${esc(user.email || '匿名帳號')}</b></p><p class="hint">${esc(syncMsg || '資料變更後會自動同步')}</p>
     <div class="row"><button class="btn" data-a="sync">立即同步</button><button class="btn ghost" data-a="logout">登出</button><button class="btn danger" data-a="del-cloud">刪除雲端資料</button></div>`;
-  const t = cur(), tr = myTrophies(t);
+  const t = cur();
   return `<div class="atop"><h2 style="font-size:24px">帳號與資料</h2></div>
-    ${state.tortoises.length > 1 ? `<div class="tsel" style="margin-top:8px">${state.tortoises.map(x => `<button class="chip ${x.id === t.id ? 'on' : ''}" data-a="switch" data-id="${x.id}" style="${x.id === t.id ? 'background:var(--accent);color:#fff;border-color:var(--accent)' : 'background:transparent;color:inherit;border-color:var(--line)'}">${esc(x.name)}</button>`).join('')}</div>` : ''}
+    <section class="panel acc"><h2>雲端帳號</h2>${cloud}</section>
+    ${state.tortoises.length > 1 ? `<div class="tsel" style="margin-top:14px">${state.tortoises.map(x => `<button class="chip ${x.id === t.id ? 'on' : ''}" data-a="switch" data-id="${x.id}" style="${x.id === t.id ? 'background:var(--accent);color:#fff;border-color:var(--accent)' : 'background:transparent;color:inherit;border-color:var(--line)'}">${esc(x.name)}</button>`).join('')}</div>` : ''}
     ${passportHTML(t)}
     <div class="row" style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-a="share-pass" style="flex:1">📤 分享護照</button></div>
-    <section class="panel"><div class="ph"><h2>護照上的獎盃</h2><small style="color:var(--mut)">最多 3 座</small></div>
-      ${tr.length ? tr.map(x => trophyRow(x, t, 'showcase')).join('') : '<p class="empty">還沒有獎盃。參加選美拿下前三名，就能放進護照！</p>'}</section>
-    <section class="panel acc"><h2>雲端帳號</h2>${cloud}</section>
     <section class="panel acc"><h2>備份</h2><p>目前資料大小約 ${kb} KB${localOK ? '' : '（⚠ 這個瀏覽器無法本機儲存，請記得匯出備份）'}。</p>
       <div class="row"><button class="btn ghost" data-a="export">匯出備份</button><button class="btn ghost" data-a="import">匯入備份</button></div></section>
     <section class="panel acc"><h2>音效</h2><div class="row" style="align-items:center;margin-top:0"><span style="flex:1">按鈕、打卡、購買、得獎時播放小音效</span><button class="btn ${gm().mute ? 'ghost' : ''}" data-a="mute">${gm().mute ? '🔇 已關閉' : '🔊 已開啟'}</button></div></section>
@@ -850,8 +854,8 @@ function render(){
 const ACT = {
   switch:id => { state.activeId = id; sfx('flip'); save(); render(); }, tortoise:id => openTortoise(id), record:id => openRecord(id), 'save-record':id => saveRecord(id),
   'del-record':id => ask('確定刪除這筆紀錄？', '刪除', () => { const t = cur(); state.records[t.id] = state.records[t.id].filter(r => r.id !== id); save(); closeModal(); render(); }),
-  metric:id => { metric = id; sfx('select'); render(); }, 'share-pass':() => sharePassport(), 'cab-open':() => { cabOpen = !cabOpen; sfx('tap'); render(); },
-  showcase:id => { const t = cur(), sc = (t.showcase ||= []), i = sc.indexOf(id); if (i >= 0) { sc.splice(i, 1); sfx('unselect'); } else { if (sc.filter(c => trophyText(c)).length >= 3) { sfx('err'); return toast('護照最多放 3 座獎盃，先取出一座'); } sc.push(id); sfx('pick'); } save(); render(); },
+  metric:id => { metric = id; sfx('select'); render(); }, 'share-pass':() => sharePassport(), 'pick-show':() => openShowPicker(), 'cab-open':() => { cabOpen = !cabOpen; sfx('tap'); render(); },
+  showcase:id => { const t = cur(), sc = (t.showcase ||= []), i = sc.indexOf(id); if (i >= 0) { sc.splice(i, 1); sfx('unselect'); } else { if (sc.filter(c => trophyText(c)).length >= 3) { sfx('err'); return toast('護照最多放 3 座獎盃，先取出一座'); } sc.push(id); sfx('pick'); } save(); render(); if (!$('#modal').classList.contains('hidden')) openShowPicker(); },
   trophy:id => { const t = cur(); t.trophy = t.trophy === id ? '' : id; sfx(t.trophy ? 'pick' : 'unselect'); save(); render(); toast(t.trophy ? '已掛上獎盃稱號' : '已取下獎盃稱號'); }, shop:() => openShop(), buy:id => buyItem(id), equip:id => equipItem(id), 'shop-tab':id => { sfx('tap'); openShop(id); }, mute:() => { gm().mute = !gm().mute; save(); render(); if (!gm().mute) sfx('select'); },
   'pick-frame':id => { pendingFrame = id; document.querySelectorAll('[data-a=pick-frame]').forEach(b => b.classList.toggle('on', b.dataset.id === id)); }, order:() => openOrder(),
   'ord-mv':(id, c) => { const o = window._ord, i = +id, j = i + +c; [o[i], o[j]] = [o[j], o[i]]; openOrder(o); },
