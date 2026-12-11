@@ -989,7 +989,7 @@ function exportData(){
 const AI_PROMPT = `請幫我把下面的陸龜／水龜成長紀錄整理成 JSON，讓我匯入「龜龜日記」網站。
 
 規則：
-1. 只輸出 JSON，不要任何說明文字，也不要加 \`\`\` 符號。
+1. 只輸出一個 JSON 程式碼區塊（用 \`\`\`json 包起來），區塊外不要任何說明文字。
 2. 格式如下，有幾隻龜就在 tortoises 裡放幾個：
 {"format":"tortolog-simple","tortoises":[{"name":"龜的名字","species":"品種，例如赫曼陸龜，不知道就空字串","birth":"生日 YYYY-MM-DD，不知道就空字串","records":[{"date":"YYYY-MM-DD","weight":體重公克數字,"carapace":背甲長公分數字,"plastron":腹甲長公分數字}]}]}
 3. 日期一律寫成 YYYY-MM-DD（例如 2024-03-05）；只有年月的話用該月 1 日。
@@ -1001,15 +1001,21 @@ const AI_PROMPT = `請幫我把下面的陸龜／水龜成長紀錄整理成 JSO
 （把你的紀錄貼在這裡，可以是表格、筆記或文字）`;
 function importData(){
   openModal(`<h2>匯入資料</h2><p class="hint" style="margin-top:0">可以匯入兩種檔案：<br>・<b>本站的完整備份</b>：會取代目前全部資料。<br>・<b>AI 整理的紀錄</b>：會把龜和紀錄加進目前資料，同名的龜會合併紀錄，不會動到寶石和道具。</p>
-    <details style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700">🤖 用 AI 整理舊紀錄</summary><p class="hint">按下面按鈕複製提示詞，貼到 ChatGPT、Gemini、Claude 等 AI，在最後貼上你的舊紀錄（表格、筆記、截圖文字都可以），再把 AI 回覆的 JSON 貼回下面的框框。</p><button class="btn ghost" data-a="copy-prompt">複製提示詞</button></details>
-    <input type="file" accept=".json,.txt,application/json,text/plain" id="imp-f" style="margin-bottom:10px"><textarea id="imp" placeholder="把備份或 AI 給的 JSON 貼在這裡"></textarea><div class="mbtns"><button class="btn ghost" data-a="close">取消</button><button class="btn" data-a="do-import">匯入</button></div>`);
+    <details style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700">🤖 用 AI 整理舊紀錄</summary><p class="hint">按下面按鈕複製提示詞，貼到 ChatGPT、Gemini、Claude 等 AI，在最後貼上你的舊紀錄（表格、筆記、截圖文字都可以），再把 AI 回覆的 JSON 貼回下面的框框。<br>⚠️ 請按 AI 程式碼區塊右上角的「複製」按鈕，不要用長按選取文字複製。</p><button class="btn ghost" data-a="copy-prompt">複製提示詞</button></details>
+    <input type="file" accept=".json,.txt,application/json,text/plain" id="imp-f" style="margin-bottom:10px"><textarea id="imp" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="把備份或 AI 給的 JSON 貼在這裡"></textarea><div class="mbtns"><button class="btn ghost" data-a="close">取消</button><button class="btn" data-a="do-import">匯入</button></div>`);
   $('#imp-f').onchange = async e => { const f = e.target.files[0]; if (f) $('#imp').value = await f.text(); };
 }
 /* 解析匯入文字：容許 AI 常見的格式誤差 */
 function parseImport(txt){
-  txt = String(txt).trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+  txt = String(txt).replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/[\u00A0\u3000]/g, ' ').trim()
+    .replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
   const a = txt.indexOf('{'), b = txt.lastIndexOf('}'); if (a < 0 || b < a) throw 0;
-  return JSON.parse(txt.slice(a, b + 1));
+  txt = txt.slice(a, b + 1);
+  /* 依序嘗試：原文 → 修彎引號與 Markdown 跳脫 → 再修單引號、全形標點、結尾逗號 */
+  const fix1 = t => t.replace(/[\u201C\u201D\u201E\u201F\u2033\uFF02]/g, '"').replace(/\\([\[\]_*#(){}<>~`|+!-])/g, '$1');
+  const fix2 = t => fix1(t).replace(/[\u2018\u2019\u201A\u2032]/g, "'").replace(/'([^'"]*)'/g, '"$1"').replace(/：/g, ':').replace(/，/g, ',').replace(/,\s*([}\]])/g, '$1');
+  for (const f of [t => t, fix1, fix2]) { try { return JSON.parse(f(txt)); } catch(e) {} }
+  throw 0;
 }
 const normDate = d => { const m = /^(\d{4})[-/.年](\d{1,2})(?:[-/.月](\d{1,2}))?/.exec(String(d || '').trim()); return m ? `${m[1]}-${m[2].padStart(2, '0')}-${(m[3] || '1').padStart(2, '0')}` : ''; };
 const num = v => { const n = parseFloat(String(v ?? '').replace(/[^\d.]/g, '')); return n > 0 ? n : 0; };
