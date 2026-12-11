@@ -182,6 +182,7 @@ button,input,select{font:inherit;color:inherit}
 .p1 .ped{height:74px;font-size:26px;background:linear-gradient(#f6d26a,#c99419)}.p2 .ped{height:52px;font-size:20px;background:linear-gradient(#dfe3e8,#9aa1a9)}.p3 .ped{height:46px;font-size:18px;background:linear-gradient(#e0a878,#a8673a)}
 .pd .empty2{width:100%;aspect-ratio:4/5;border-radius:14px;border:2px dashed #ffffff60;display:grid;place-items:center;font-size:12px;color:#ffffffc0;text-align:center;padding:6px}
 .hofb{margin-top:0;border-radius:0 0 22px 22px}
+.certs{display:flex;flex-direction:column;gap:6px;padding:12px 0 14px}.certs .btn{width:100%;animation:glow 2s ease-in-out infinite}.certs small{font-size:12px;opacity:.85}@keyframes glow{50%{box-shadow:0 0 16px #ffe58a}}
 
 .avw{position:relative;flex:none;border-radius:50%;cursor:pointer}.avw.ring{padding:5px}.avw .avatar{border-width:2px}
 .acs{position:absolute;z-index:2;font-size:30px;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 2px #0005)}.acs.top{left:50%;top:-16px;transform:translateX(-50%) rotate(-8deg)}.acs.corner{right:-8px;top:-6px;transform:rotate(12deg)}
@@ -646,6 +647,62 @@ async function passportImage(t){
   x.textAlign = 'right'; x.font = F(700, 24); x.fillText('guiguilog.github.io', W - 50, 650);
   return new Promise(ok => c.toBlob(ok, 'image/png'));
 }
+/* 獎狀：名人堂前三名本人，在作品掛榜期間（昨日賽／上週賽）可以下載 */
+function certInfo(cid, id){
+  const c = [contestOf('d', -1), contestOf('w', -1)].find(x => x.id === cid), st = ccache[cid];
+  if (!c || !st?.loaded || st.isDemo) return null;
+  const r = ranked(c).find(x => x.e.id === id);
+  return r && r.v > 0 && r.rank <= 3 && r.e.user_id === API().me() ? { c, ...r } : null;
+}
+async function certImage({ c, e, v, rank }){
+  const W = 1080, H = 1400, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+  const F = (w, z) => `${w} ${z}px "PingFang TC","Noto Sans TC","Microsoft JhengHei",serif`;
+  const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect(X, Y, w, h, r); };
+  const GOLD = ['', '#c9961f', '#8d969f', '#a8673a'][rank];
+  let g = x.createRadialGradient(W / 2, H / 2, 100, W / 2, H / 2, 900); g.addColorStop(0, '#fffaf0'); g.addColorStop(1, '#f3e6c8'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const gg = x.createLinearGradient(0, 0, W, H); ['#b8831f', '#f6e27a', '#fffbe0', '#e0b23e', '#9a6a12', '#f6e27a'].forEach((k, i) => gg.addColorStop(i / 5, k));
+  x.strokeStyle = gg; x.lineWidth = 22; x.strokeRect(30, 30, W - 60, H - 60); x.lineWidth = 4; x.strokeRect(62, 62, W - 124, H - 124);
+  x.fillStyle = gg; [[62, 62], [W - 62, 62], [62, H - 62], [W - 62, H - 62]].forEach(([a, b]) => { x.beginPath(); x.arc(a, b, 22, 0, 7); x.fill(); });
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = F(400, 40); x.fillText('🐢', W / 2, 130);
+  x.fillStyle = '#5a3d12'; x.font = F(900, 120); x.fillText('獎　狀', W / 2, 230);
+  x.font = F(600, 26); x.globalAlpha = .55; x.fillText('C E R T I F I C A T E   O F   A W A R D', W / 2, 315); x.globalAlpha = 1;
+  // 照片
+  const px = W / 2 - 230, py = 370, pw = 460, ph = 460;
+  x.fillStyle = gg; rr(px - 14, py - 14, pw + 28, ph + 28, 30); x.fill();
+  try { const im = await new Promise((ok, no) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => ok(i); i.onerror = no; i.src = e.url; });
+    const s = Math.max(pw / im.width, ph / im.height), w = im.width * s, h = im.height * s;
+    x.save(); rr(px, py, pw, ph, 20); x.clip(); x.drawImage(im, px + (pw - w) / 2, py + (ph - h) / 2, w, h); x.restore();
+  } catch(err) { x.fillStyle = '#fff'; rr(px, py, pw, ph, 20); x.fill(); x.font = F(400, 160); x.fillStyle = '#5a3d12'; x.fillText('🐢', W / 2, py + ph / 2); }
+  // 名次徽章
+  const bx = px + pw + 4, by = py + ph - 10;
+  x.fillStyle = GOLD; x.beginPath(); x.moveTo(bx - 40, by + 30); x.lineTo(bx - 60, by + 120); x.lineTo(bx - 25, by + 100); x.lineTo(bx - 10, by + 135); x.lineTo(bx, by + 40); x.fill();
+  x.beginPath(); x.moveTo(bx + 40, by + 30); x.lineTo(bx + 60, by + 120); x.lineTo(bx + 25, by + 100); x.lineTo(bx + 10, by + 135); x.lineTo(bx, by + 40); x.fill();
+  x.beginPath(); x.arc(bx, by, 78, 0, 7); x.fillStyle = GOLD; x.fill(); x.lineWidth = 6; x.strokeStyle = '#fff8'; x.stroke();
+  x.fillStyle = '#fff'; x.font = F(900, 30); x.fillText('第', bx, by - 34); x.font = F(900, 64); x.fillText(['', '一', '二', '三'][rank], bx, by + 8); x.font = F(900, 30); x.fillText('名', bx, by + 50);
+  // 內文
+  const kind = c.kind === 'd' ? '每日快閃賽' : '每週主題賽', d = c.date.split('-').map(Number);
+  x.fillStyle = '#3a2c1c'; x.font = F(900, 64); let nm = e.tortoise_name; while (x.measureText(nm).width > W - 200 && nm.length > 1) nm = nm.slice(0, -1); x.fillText(nm, W / 2, 905);
+  x.font = F(500, 30); x.fillStyle = '#3a2c1c99'; x.fillText(e.species || '', W / 2, 960);
+  const body = `於龜龜日記${kind}「${c.theme}」中榮獲第${['', '一', '二', '三'][rank]}名（${v} 票），表現優異，特頒此狀，以資鼓勵。`;
+  x.fillStyle = '#3a2c1c'; x.font = F(600, 38); const lines = []; let ln = '';
+  for (const ch of body) { if (x.measureText(ln + ch).width > W - 240) { lines.push(ln); ln = ''; } ln += ch; } lines.push(ln);
+  lines.forEach((l, i) => x.fillText(l, W / 2, 1040 + i * 58));
+  x.font = F(700, 30); x.fillText(`龜龜日記 評審團`, W / 2, 1215);
+  x.font = F(500, 28); x.fillStyle = '#3a2c1c99'; x.fillText(c.kind === 'd' ? `${d[0]} 年 ${d[1]} 月 ${d[2]} 日` : `${d[0]} 年 ${d[1]} 月 ${d[2]} 日 當週`, W / 2, 1260);
+  x.font = F(700, 24); x.fillText('guiguilog.github.io', W / 2, 1310);
+  return new Promise(ok => cv.toBlob(ok, 'image/png'));
+}
+async function downloadCert(cid, id){
+  const info = certInfo(cid, id); if (!info) return toast('獎狀只能在作品掛在名人堂期間下載');
+  toast('獎狀產生中…');
+  try { const blob = await certImage(info), name = `龜龜獎狀_${info.e.tortoise_name}_${info.c.id}.png`, file = new File([blob], name, { type:'image/png' });
+    sfx('trophy');
+    if (navigator.canShare?.({ files:[file] })) { try { await navigator.share({ files:[file], title:'龜龜獎狀', text:`「${info.e.tortoise_name}」在龜龜選美「${info.c.theme}」拿到第 ${info.rank} 名！ https://guiguilog.github.io/` }); return; } catch(err) { if (err.name === 'AbortError') return; } }
+    const url = URL.createObjectURL(blob);
+    openModal(`<h2>📜 獎狀</h2><img src="${url}" alt="獎狀" style="width:100%;border-radius:10px"><p class="hint">長按圖片可以儲存或分享。獎狀只能在作品掛在名人堂期間下載，記得先存起來！</p><div class="mbtns"><button class="btn ghost" data-a="close">關閉</button><a class="btn" href="${url}" download="${esc(name)}" style="display:inline-flex;align-items:center;text-decoration:none">下載獎狀</a></div>`);
+  } catch(err) { toast('產生獎狀失敗'); }
+}
 async function sharePassport(){
   const t = cur(); toast('護照圖片產生中…');
   try { const blob = await passportImage(t), file = new File([blob], `龜龜護照_${t.name}.png`, { type:'image/png' }), text = `我的龜龜「${t.name}」的護照 🐢 一起來龜龜日記記錄成長、參加選美！ https://guiguilog.github.io/`;
@@ -766,7 +823,9 @@ function hallBlock(c){
   if (st.err) return head + `<p style="padding:16px 0">無法載入：${esc(st.err)}</p></div>`;
   const all = ranked(c), top = all.filter(x => x.v > 0 && x.rank <= 3).slice(0, 3), rest = all.filter(x => !top.includes(x));
   const slot = (x, i) => `<div class="pd p${i + 1}">${x ? `<span class="pcrown">${i ? MEDAL[i + 1] : '👑'}</span>${entryCard(x.e, c, st, true)}` : `<span class="pcrown" style="opacity:.4">${MEDAL[i + 1]}</span><div class="empty2">虛位以待</div>`}<div class="ped">${i + 1}<small>${x ? (st.isDemo ? '精選' : x.v + ' 票') : '—'}</small></div></div>`;
-  return head + (st.isDemo ? '<p style="margin:-6px 0 10px;font-size:12px;opacity:.85">🌟 精選範例・這場還沒有人參賽</p>' : '') + `<div class="podium">${[1, 0, 2].map(i => slot(top[i], i)).join('')}</div></div>
+  const mine = top.filter(x => certInfo(c.id, x.e.id));
+  const certs = mine.map(x => `<button class="btn light cert" data-a="c-cert" data-id="${x.e.id}" data-c="${c.id}">📜 下載「${esc(x.e.tortoise_name)}」的第 ${x.rank} 名獎狀</button>`).join('');
+  return head + (st.isDemo ? '<p style="margin:-6px 0 10px;font-size:12px;opacity:.85">🌟 精選範例・這場還沒有人參賽</p>' : '') + `<div class="podium">${[1, 0, 2].map(i => slot(top[i], i)).join('')}</div>${certs ? `<div class="certs">${certs}<small>只在這場掛在名人堂期間可以下載</small></div>` : ''}</div>
     <section class="panel hofb">${!all.length ? '<p class="empty">這場沒有人參賽</p>' : rest.length ? `<div class="ph"><h2 style="font-size:16px">其他參賽作品</h2><small style="color:var(--mut)">${all.length} 件作品</small></div><div class="egrid">${rest.map(x => entryCard(x.e, c, st, true)).join('')}</div>` : (st.isDemo ? '<p class="hint" style="margin:0">快來參加今天的比賽，得票前三名就會站上這座頒獎台 🎉</p>' : `<p class="hint" style="margin:0">共 ${all.length} 件作品，得票的前三名站上頒獎台 🎉</p>`)}</section>`;
 }
 function champBanner(){
@@ -848,6 +907,7 @@ function openEntry(cid, id){
     ${ended && !st.isDemo ? `<p style="font-weight:800;font-size:20px;margin:10px 0 0">${st.res?.[e.id] ?? 0} 票</p>` : ''}
     <div class="mbtns">${own && !ended ? `<button class="btn danger" data-a="c-withdraw" data-id="${e.id}" data-c="${cid}">撤回作品</button>` : !own && !st.isDemo ? `<button class="btn ghost" data-a="c-report" data-id="${e.id}" data-c="${cid}">檢舉</button>` : ''}
       <button class="btn ghost" data-a="close">關閉</button>
+      ${certInfo(cid, e.id) ? `<button class="btn" data-a="c-cert" data-id="${e.id}" data-c="${cid}">📜 下載獎狀</button>` : ''}
       ${!ended && !own ? `<button class="btn ${voted ? 'ghost' : ''}" data-a="c-vote" data-id="${e.id}" data-c="${cid}">${voted ? '收回這票' : '♥ 投給牠'}</button>` : ''}</div>`);
 }
 async function doVote(cid, id){
@@ -1004,7 +1064,7 @@ const ACT = {
   close:() => closeModal(), 'ask-yes':() => { closeModal(); askYes && askYes(); }, 'ask-no':() => { closeModal(); askNo && askNo(); },
   'c-tab':id => { cv = id; render(); }, 'c-refresh':() => { ccache = {}; render(); }, 'c-reload':id => { ccache[id] = null; render(); },
   'c-login':() => { tab = 'account'; render(); scrollTo(0, 0); }, 'c-enter':() => openEnter(), 'c-submit':() => submitEntry(),
-  'c-view':(id, c) => openEntry(c, id), 'c-vote':(id, c) => doVote(c, id),
+  'c-view':(id, c) => openEntry(c, id), 'c-cert':(id, c) => downloadCert(c, id), 'c-vote':(id, c) => doVote(c, id),
   'c-report':(id, c) => ask('檢舉這張照片？被多人檢舉的作品會自動隱藏。', '檢舉', async () => { try { await API().report(id); toast('已收到檢舉，謝謝'); } catch(e) { toast(e.message); } }),
   'c-withdraw':(id, c) => ask('確定撤回參賽作品？照片會一併刪除。', '撤回', async () => { try { await API().withdraw(findEntry(c, id), c); ccache[c] = null; toast('已撤回'); render(); } catch(e) { toast(e.message); } }),
   login:() => auth('login'), signup:() => auth('signup'), sync:() => pull(), logout:async () => { await sb.auth.signOut(); syncMsg = ''; render(); },
