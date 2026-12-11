@@ -848,7 +848,7 @@ function viewAccount(){
     ${passportHTML(t)}
     <div class="row" style="display:flex;gap:8px;margin-top:10px"><button class="btn" data-a="share-pass" style="flex:1">📤 分享護照</button></div>
     <section class="panel acc"><h2>備份</h2><p>目前資料大小約 ${kb} KB${localOK ? '' : '（⚠ 這個瀏覽器無法本機儲存，請記得匯出備份）'}。</p>
-      <div class="row"><button class="btn ghost" data-a="export">匯出備份</button><button class="btn ghost" data-a="import">匯入備份</button></div></section>
+      <div class="row"><button class="btn ghost" data-a="export">匯出備份</button><button class="btn ghost" data-a="import">匯入資料</button></div></section>
     <section class="panel acc"><h2>音效</h2><div class="row" style="align-items:center;margin-top:0"><span style="flex:1">按鈕、打卡、購買、得獎時播放小音效</span><button class="btn ${gm().mute ? 'ghost' : ''}" data-a="mute">${gm().mute ? '🔇 已關閉' : '🔊 已開啟'}</button></div></section>
     <section class="panel acc"><h2>重置</h2><p class="hint" style="margin-top:0">清除這台裝置上的所有烏龜、紀錄和道具。</p><div class="row"><button class="btn danger" data-a="reset">清除全部資料</button></div></section>`;
 }
@@ -865,9 +865,61 @@ function exportData(){
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([json], { type:'application/json' })); a.download = `龜龜日記備份_${localDate()}.json`; a.click(); } catch(e) {}
   openModal(`<h2>匯出備份</h2><p class="hint" style="margin-top:0">若沒有自動下載，請複製下面全部文字，存到記事本。</p><textarea id="exp" readonly>${esc(json)}</textarea><div class="mbtns"><button class="btn ghost" data-a="close">關閉</button><button class="btn" data-a="copy">複製</button></div>`);
 }
+const AI_PROMPT = `請幫我把下面的陸龜／水龜成長紀錄整理成 JSON，讓我匯入「龜龜日記」網站。
+
+規則：
+1. 只輸出 JSON，不要任何說明文字，也不要加 \`\`\` 符號。
+2. 格式如下，有幾隻龜就在 tortoises 裡放幾個：
+{"format":"tortolog-simple","tortoises":[{"name":"龜的名字","species":"品種，例如赫曼陸龜，不知道就空字串","birth":"生日 YYYY-MM-DD，不知道就空字串","records":[{"date":"YYYY-MM-DD","weight":體重公克數字,"carapace":背甲長公分數字,"plastron":腹甲長公分數字}]}]}
+3. 日期一律寫成 YYYY-MM-DD（例如 2024-03-05）；只有年月的話用該月 1 日。
+4. 數字只寫數字，不要單位。體重換成公克（1.2 公斤 = 1200），長度換成公分（85 毫米 = 8.5）。
+5. 某一天沒量到的項目寫 0。同一天有多筆時合併成一筆。
+6. 分不清是哪隻龜的紀錄，就照我資料裡的名字分開；真的沒寫名字就放在名字「我的龜」底下。
+
+我的紀錄如下：
+（把你的紀錄貼在這裡，可以是表格、筆記或文字）`;
 function importData(){
-  openModal(`<h2>匯入備份</h2><p class="hint" style="margin-top:0">選擇備份檔，或貼上備份文字。匯入會取代目前的資料。</p><input type="file" accept=".json,application/json" id="imp-f" style="margin-bottom:10px"><textarea id="imp"></textarea><div class="mbtns"><button class="btn ghost" data-a="close">取消</button><button class="btn" data-a="do-import">匯入</button></div>`);
+  openModal(`<h2>匯入資料</h2><p class="hint" style="margin-top:0">可以匯入兩種檔案：<br>・<b>本站的完整備份</b>：會取代目前全部資料。<br>・<b>AI 整理的紀錄</b>：會把龜和紀錄加進目前資料，同名的龜會合併紀錄，不會動到寶石和道具。</p>
+    <details style="margin-bottom:10px"><summary style="cursor:pointer;font-weight:700">🤖 用 AI 整理舊紀錄</summary><p class="hint">按下面按鈕複製提示詞，貼到 ChatGPT、Gemini、Claude 等 AI，在最後貼上你的舊紀錄（表格、筆記、截圖文字都可以），再把 AI 回覆的 JSON 貼回下面的框框。</p><button class="btn ghost" data-a="copy-prompt">複製提示詞</button></details>
+    <input type="file" accept=".json,.txt,application/json,text/plain" id="imp-f" style="margin-bottom:10px"><textarea id="imp" placeholder="把備份或 AI 給的 JSON 貼在這裡"></textarea><div class="mbtns"><button class="btn ghost" data-a="close">取消</button><button class="btn" data-a="do-import">匯入</button></div>`);
   $('#imp-f').onchange = async e => { const f = e.target.files[0]; if (f) $('#imp').value = await f.text(); };
+}
+/* 解析匯入文字：容許 AI 常見的格式誤差 */
+function parseImport(txt){
+  txt = String(txt).trim().replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '').trim();
+  const a = txt.indexOf('{'), b = txt.lastIndexOf('}'); if (a < 0 || b < a) throw 0;
+  return JSON.parse(txt.slice(a, b + 1));
+}
+const normDate = d => { const m = /^(\d{4})[-/.年](\d{1,2})(?:[-/.月](\d{1,2}))?/.exec(String(d || '').trim()); return m ? `${m[1]}-${m[2].padStart(2, '0')}-${(m[3] || '1').padStart(2, '0')}` : ''; };
+const num = v => { const n = parseFloat(String(v ?? '').replace(/[^\d.]/g, '')); return n > 0 ? n : 0; };
+function importSimple(data){
+  let nT = 0, nR = 0;
+  for (const x of data.tortoises) {
+    const name = String(x.name || '我的龜').trim().slice(0, 20) || '我的龜';
+    let t = state.tortoises.find(y => y.name === name);
+    if (!t) { t = newTortoise(name); t.species = String(x.species || '').trim().slice(0, 20); t.birth = normDate(x.birth); state.tortoises.push(t); state.records[t.id] = []; state.care[t.id] = []; nT++; }
+    else { if (!t.species && x.species) t.species = String(x.species).trim().slice(0, 20); if (!t.birth && normDate(x.birth)) t.birth = normDate(x.birth); }
+    const recs = state.records[t.id] ??= [];
+    for (const r of x.records || []) {
+      const date = normDate(r.date), rec = { weight:num(r.weight), carapace:num(r.carapace), plastron:num(r.plastron) };
+      if (!date || (!rec.weight && !rec.carapace && !rec.plastron)) continue;
+      const old = recs.find(y => y.date === date);
+      if (old) { for (const k in rec) if (rec[k] && !(+old[k] > 0)) old[k] = rec[k]; } else { recs.push({ id:uid(), date, ...rec }); nR++; }
+    }
+  }
+  // 預設那隻空白的「我的龜」若沒有任何紀錄就移除
+  const blank = state.tortoises.find(t => t.name === '我的龜' && !state.records[t.id]?.length && !t.avatar && !data.tortoises.some(x => (x.name || '我的龜') === '我的龜'));
+  if (blank && state.tortoises.length > 1) { state.tortoises = state.tortoises.filter(t => t !== blank); delete state.records[blank.id]; delete state.care[blank.id]; }
+  if (!state.tortoises.some(t => t.id === state.activeId)) state.activeId = state.tortoises[0].id;
+  return { nT, nR };
+}
+function doImport(){
+  let d; try { d = parseImport($('#imp').value); } catch(e) { sfx('err'); return toast('看不懂這段內容，請確認是完整的 JSON'); }
+  if (d.game && d.tortoises?.length && d.records) {
+    return ask('這是完整備份，匯入會取代目前全部資料（含寶石和道具）。確定嗎？', '取代', () => { state = d; state.owner = user?.id || ''; save(); render(); toast('匯入完成'); sfx('save'); }, '取消', () => importData());
+  }
+  if (!Array.isArray(d.tortoises) || !d.tortoises.length) { sfx('err'); return toast('找不到烏龜資料（需要 tortoises）'); }
+  const { nT, nR } = importSimple(d); save(); closeModal(); render(); sfx('save'); toast(`匯入完成：新增 ${nT} 隻龜、${nR} 筆紀錄`);
 }
 
 /* ---------- 主繪製與事件 ---------- */
@@ -900,7 +952,8 @@ const ACT = {
   'del-cloud':() => ask('確定刪除雲端上的所有資料並登出？本機資料會保留。', '刪除', async () => { await sb.from('user_data').delete().eq('user_id', user.id); state.owner = ''; await sb.auth.signOut(); toast('雲端資料已刪除'); render(); }),
   export:() => exportData(), import:() => importData(),
   copy:async () => { try { await navigator.clipboard.writeText($('#exp').value); toast('已複製'); } catch(e) { $('#exp').select(); toast('請手動長按複製'); } },
-  'do-import':() => { try { const s = JSON.parse($('#imp').value); if (!s.tortoises?.length || !s.game) throw 0; state = s; state.owner = user?.id || ''; save(); closeModal(); render(); toast('匯入完成'); } catch(e) { toast('備份內容格式不對'); } },
+  'do-import':() => doImport(),
+  'copy-prompt':async () => { try { await navigator.clipboard.writeText(AI_PROMPT); toast('已複製提示詞，貼到 AI 就可以了'); sfx('select'); } catch(e) { $('#imp').value = AI_PROMPT; toast('無法自動複製，提示詞已放到下面框框，請手動複製'); } },
   reset:() => ask('確定清除這台裝置上的全部資料？此動作無法復原。', '全部清除', () => { const o = state.owner; state = defaultState(); state.owner = o; save(); render(); toast('已重置'); })
 };
 document.addEventListener('click', e => {
