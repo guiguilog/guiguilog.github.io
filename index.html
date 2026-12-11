@@ -42,6 +42,7 @@ button,input,select{font:inherit;color:inherit}
 #app{max-width:520px;margin:0 auto;padding:0 14px calc(92px + env(safe-area-inset-bottom))}
 .hero{margin:0 -14px;padding:16px 18px 22px;background:var(--accent);color:#fff;border-radius:0 0 26px 26px;position:relative;overflow:hidden}
 .hero::after{content:"";position:absolute;right:-40px;top:-30px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,#ffffff2a,transparent 70%)}
+.htop{display:flex;align-items:center;gap:8px;margin-bottom:12px;position:relative;z-index:1}.htop .icon{height:36px}
 .tsel{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;scrollbar-width:none}
 .chip{flex:none;min-height:36px;padding:0 14px;border-radius:99px;border:1px solid #ffffff66;background:#ffffff1f;color:#fff;cursor:pointer}
 .chip.on{background:#fff;color:var(--accent);font-weight:700}
@@ -420,10 +421,9 @@ const stat = (k, v) => `<div class="stat"><span>${METRICS[k][0]}</span>${+v > 0 
 function viewDiary(){
   const t = cur(), recs = sortedRecs(t.id), last = recs[0] || {}, careLog = state.care[t.id], mo = morder(); metric ??= mo[0];
   return `<header class="hero">
-    <div class="tsel">${state.tortoises.map(x => `<button class="chip ${x.id === t.id ? 'on' : ''}" data-a="switch" data-id="${x.id}">${esc(x.name)}</button>`).join('')}<button class="chip" data-a="tortoise" aria-label="新增烏龜">＋ 新增</button></div>
+    <div class="htop"><div class="tsel" style="flex:1;min-width:0;padding-bottom:0">${state.tortoises.map(x => `<button class="chip ${x.id === t.id ? 'on' : ''}" data-a="switch" data-id="${x.id}">${esc(x.name)}</button>`).join('')}<button class="chip" data-a="tortoise" aria-label="新增烏龜">＋ 新增</button></div><button class="icon" data-a="shop" style="width:auto;padding:0 10px;color:#fff;flex:none;white-space:nowrap;margin-left:0">💎 ${gm().gems}</button><button class="icon" data-a="tortoise" data-id="${t.id}" style="margin-left:0;flex:none;white-space:nowrap">設定</button></div>
     <div class="hrow">${avatarHTML(t, `data-a="tortoise" data-id="${t.id}"`)}
-      <div style="min-width:0;flex:1"><h1>${esc(t.name)}</h1><p>${esc(t.species || '尚未設定品種')}${t.birth ? '・' + ageText(t.birth) : ''}</p><div style="display:flex;flex-wrap:wrap;gap:0 6px">${trophyTag(t.trophy)}${ttlTag(t.title)}</div></div>
-      <button class="icon" data-a="shop" style="width:auto;padding:0 10px;color:#fff;flex:none;white-space:nowrap">💎 ${gm().gems}</button><button class="icon" data-a="tortoise" data-id="${t.id}" style="margin-left:6px;flex:none;white-space:nowrap">設定</button></div>
+      <div style="min-width:0;flex:1"><h1>${esc(t.name)}</h1><p>${esc(t.species || '尚未設定品種')}${t.birth ? '・' + ageText(t.birth) : ''}</p><div style="display:flex;flex-wrap:wrap;gap:0 6px">${trophyTag(t.trophy)}${ttlTag(t.title)}</div></div></div>
     ${(() => { const l = lvOf(t.xp), lo = xpFloor(l), hi = xpFloor(l + 1), pc = l >= 30 ? 100 : Math.round((t.xp - lo) / (hi - lo) * 100); return `<div class="xp"><div><b>照護等級 Lv.${l}</b><span>${l >= 30 ? '已滿級' : `經驗 ${t.xp - lo}/${hi - lo}`}</span></div><div class="bar"><i style="width:${pc}%"></i></div></div>`; })()}
   </header>
   <section class="stats">${mo.map(k => stat(k, last[k])).join('')}</section>
@@ -928,7 +928,7 @@ function render(){
   if (chart) { chart.destroy(); chart = null; }
   $('#view').innerHTML = tab === 'diary' ? viewDiary() : tab === 'arena' ? viewArena() : viewAccount();
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
-  if (tab === 'diary') drawChart();
+  if (tab === 'diary') { drawChart(); const on = $('.htop .chip.on'); if (on) { const box = on.parentNode; box.scrollLeft = Math.max(0, on.offsetLeft - box.clientWidth / 2 + on.clientWidth / 2); } }
 }
 const ACT = {
   switch:id => { state.activeId = id; chOff = 0; sfx('flip'); save(); render(); }, tortoise:id => openTortoise(id), record:id => openRecord(id), 'save-record':id => saveRecord(id),
