@@ -187,7 +187,7 @@ button,input,select{font:inherit;color:inherit}
 .avw{position:relative;flex:none;border-radius:50%;cursor:pointer}.avw.ring{padding:5px}.avw .avatar{border-width:2px}
 .acs{position:absolute;z-index:2;font-size:30px;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 2px #0005)}.acs.top{left:50%;top:-16px;transform:translateX(-50%) rotate(-8deg)}.acs.corner{right:-8px;top:-6px;transform:rotate(12deg)}
 .ttl{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top;margin-top:6px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(90deg,#c0607d,#8a4fa0);box-shadow:0 1px 3px #0003;white-space:nowrap}
-.ttl.t2{background:linear-gradient(90deg,#3f8fd0,#5a5fc8)}.ttl.t3{color:#5a3d00;background:linear-gradient(115deg,#f6e27a,#fff3b0 40%,#e0b23e)}
+.ttl.t4{color:#fff;background:linear-gradient(90deg,#ff6b6b,#ffb84d,#6bd68c,#5ab0ff,#a782ff,#ff6b6b) 0 0/300% 100%;animation:frShift 4s linear infinite;text-shadow:0 1px 2px #0006}.ttl.t2{background:linear-gradient(90deg,#3f8fd0,#5a5fc8)}.ttl.t3{color:#5a3d00;background:linear-gradient(115deg,#f6e27a,#fff3b0 40%,#e0b23e)}
 .en2 .ttl{margin:0 0 3px;align-self:flex-start;font-size:11px;padding:1px 8px}
 .ttl.tr1{color:#5a3d00;background:linear-gradient(115deg,#f6d55c,#fff6c8 45%,#e0a92e)}.ttl.tr2{color:#333;background:linear-gradient(115deg,#c9ced4,#f4f6f8 45%,#9aa1a9)}.ttl.tr3{color:#fff;background:linear-gradient(115deg,#c8834f,#e8b48a 45%,#9a5f33)}
 .trow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 4px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}.trow:first-of-type{border-top:0}.trow b{font-size:26px}.trow span{flex:1}.trow small{color:var(--accent);font-weight:700}
@@ -396,7 +396,14 @@ function reward(key, n, why){ const g = gm(); if (g.rewards[key] || n <= 0) retu
 const FRAMES = { none:['無框',0], wood:['森林木框',30], leaf:['青草地',50], sakura:['櫻花季',80], ocean:['海洋',100], berry:['草莓甜心',120], star:['星空夜',180], rainbow:['彩虹',250], gold:['皇家金框',350] };
 const frCls = f => f && f !== 'none' && FRAMES[f] ? ` fr fr-${f}` : '';
 /* 稱號、大頭貼框、龜龜配件（每隻龜各自套用） */
-const TITLES = { bath:['泡澡大師',40,1], sun:['曬太陽達人',40,1], eat:['乾飯龜',40,1], slow:['慢活哲學家',60,2], explore:['小小探險家',60,2], model:['龜界模特兒',80,2], cute:['萌度爆表',80,2], champ:['選美常勝軍',150,3], legend:['傳說中的龜',300,3] };
+const TITLES = { bath:['泡澡大師',40,1], sun:['曬太陽達人',40,1], eat:['乾飯龜',40,1], slow:['慢活哲學家',60,2], explore:['小小探險家',60,2], model:['龜界模特兒',80,2], cute:['萌度爆表',80,2], champ:['選美常勝軍',150,3], legend:['傳說中的龜',300,3], pioneer:['🌟 開站元老龜',0,4,1] };
+/* 限定稱號：前 10 位註冊者自動獲得（資料庫 signup_rank 核對，商店買不到） */
+let signupRank;
+async function checkPioneer(){
+  if (!sb || !user) return; const g = gm(); if (g.titles.includes('pioneer')) return;
+  if (signupRank === undefined) { const { data, error } = await sb.rpc('signup_rank'); if (error) return; signupRank = data; }
+  if (signupRank && signupRank <= 10) { g.titles.push('pioneer'); const t = cur(); if (t && !t.title) t.title = 'pioneer'; save(); render(); sfx('trophy'); toast(`🎉 你是第 ${signupRank} 位註冊的龜友！獲得限定稱號「開站元老龜」`); }
+}
 const AFRAMES = { wood:20, leaf:30, sakura:50, ocean:60, berry:70, star:110, rainbow:150, gold:200 };
 const ACCS = { flower:['小花','🌼',30,'corner'], straw:['草帽','👒',40,'top'], cap:['棒球帽','🧢',40,'top'], bow:['蝴蝶結','🎀',50,'corner'], glasses:['墨鏡','🕶️',60,'corner'], tophat:['紳士帽','🎩',80,'top'], grad:['學士帽','🎓',80,'top'], crown:['皇冠','👑',150,'top'] };
 const ttlTag = k => TITLES[k] ? `<span class="ttl t${TITLES[k][2]}">${TITLES[k][0]}</span>` : '';
@@ -415,7 +422,7 @@ if (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase) { try { sb = window.su
 async function initAuth(){
   if (!sb) return;
   try { const { data } = await sb.auth.getSession(); user = data.session?.user || null; if (user) await pull(); } catch(e) { syncMsg = '無法連線到雲端'; }
-  sb.auth.onAuthStateChange((ev, s) => { const was = user?.id; user = s?.user || null; if (user && user.id !== was) pull(); render(); });
+  sb.auth.onAuthStateChange((ev, s) => { const was = user?.id; user = s?.user || null; if (user && user.id !== was) { signupRank = undefined; pull().then(checkPioneer); } render(); });
 }
 async function pull(){
   const { data, error } = await sb.from('user_data').select('data').eq('user_id', user.id).maybeSingle();
@@ -878,7 +885,7 @@ function openShop(tabk){
   if (shopTab === 'frame') { note = '相框畫在照片外圍，不會蓋到照片。投稿選美時可以選用。';
     list = Object.entries(FRAMES).filter(([k]) => k !== 'none').map(([k, [l, p]]) => item(k, g.frames.includes(k), false, `<div class="sw${frCls(k)}"><i>${turtleSVG('赫曼陸龜')}</i></div>`, l, p)); }
   else if (shopTab === 'title') { note = `稱號會顯示在「${esc(t.name)}」的名字下方和選美參賽作品上。`;
-    list = Object.entries(TITLES).map(([k, [l, p]]) => item(k, g.titles.includes(k), t.title === k, `<div class="avs" style="height:56px">${ttlTag(k)}</div>`, l, p)); }
+    checkPioneer(); list = Object.entries(TITLES).filter(([k, v]) => !v[3] || g.titles.includes(k)).map(([k, [l, p]]) => item(k, g.titles.includes(k), t.title === k, `<div class="avs" style="height:56px">${ttlTag(k)}</div>`, l, p)); }
   else if (shopTab === 'aframe') { note = `套在「${esc(t.name)}」的大頭貼外圈。`;
     list = Object.entries(AFRAMES).map(([k, p]) => item(k, g.aframes.includes(k), t.aframe === k, mini(` ring fr-${k}`), FRAMES[k][0], p)); }
   else { note = `讓「${esc(t.name)}」戴上配件，會出現在大頭貼上。`;
