@@ -158,6 +158,31 @@ button,input,select{font:inherit;color:inherit}
 .fr-gold{--o1:'👑';--o2:'💎';background:linear-gradient(115deg,#b8831f,#f6e27a 20%,#fffbe0 28%,#e0b23e 36%,#9a6a12 55%,#f6e27a 75%,#b8831f) 0 0/300% 100%;animation:frShift 4s linear infinite;box-shadow:inset 0 0 0 2px #fff6,0 0 12px #e0b23e90}
 @keyframes frShift{to{background-position:300% 0}}@keyframes frGlow{50%{box-shadow:0 0 14px 2px #a78bfa}}
 @media (prefers-reduced-motion:reduce){.fr{animation:none!important}}
+.stage.sd{background:radial-gradient(circle at 80% 0,#ffffff40,transparent 45%),linear-gradient(140deg,#ff9a6b,#f0607f 55%,#c04f9a);box-shadow:0 6px 18px #f0607f40}
+.stage .ico{font-size:46px;line-height:1;display:block;width:max-content;margin:6px auto 0;animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 3px 6px #0003)}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-4deg)}}
+.cd{display:flex;justify-content:center;gap:8px;margin:4px 0 10px}.cd span{min-width:54px;padding:6px 4px;border-radius:12px;background:#ffffff2e;backdrop-filter:blur(4px);font-variant-numeric:tabular-nums}.cd b{display:block;font-size:22px;line-height:1.1}.cd small{font-size:11px}
+.tbar{height:6px;border-radius:99px;background:#ffffff38;margin:0 auto 12px;max-width:260px;overflow:hidden}.tbar i{display:block;height:100%;background:#fff;border-radius:99px}
+.chips{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:0 0 14px}.chips span{padding:3px 10px;border-radius:99px;background:#ffffff2e;font-size:13px}.hearts{letter-spacing:2px}
+.champ{display:flex;align-items:center;gap:12px;width:100%;margin-top:12px;padding:10px 12px;border:0;border-radius:18px;text-align:left;cursor:pointer;color:inherit;background:linear-gradient(120deg,light-dark(#fff6d8,#3a3017),light-dark(#ffe9b0,#4a3a12));box-shadow:0 3px 10px #d3a12a30;font:inherit}
+.champ img{width:56px;height:56px;border-radius:14px;object-fit:cover;box-shadow:0 0 0 3px #e0b23e}.champ div{flex:1;min-width:0}.champ small{display:block;color:var(--mut);font-size:12px}.champ b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.champ em{font-style:normal;font-size:26px}
+.egrid>*{animation:pop .4s ease both}.egrid>*:nth-child(2){animation-delay:.05s}.egrid>*:nth-child(3){animation-delay:.1s}.egrid>*:nth-child(4){animation-delay:.15s}.egrid>*:nth-child(n+5){animation-delay:.2s}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}}
+.entry{transition:transform .15s}.entry:active{transform:scale(.97)}
+.hofh{margin-top:14px;padding:16px 14px 0;border-radius:22px 22px 0 0;text-align:center;color:#fff;background:radial-gradient(circle at 50% 0,#fff5,transparent 60%),linear-gradient(160deg,#3b2a6e,#6a3f9c 60%,#a0558f);position:relative;overflow:hidden}
+.hofh::before{content:"✦ ✧ ✦";position:absolute;left:0;right:0;top:6px;font-size:12px;letter-spacing:40px;opacity:.5;animation:tw 2.4s infinite}
+.hofh small{opacity:.85;font-size:12px}.hofh h2{margin:2px 0 12px;font-size:20px}
+.podium{display:grid;grid-template-columns:1fr 1.25fr 1fr;align-items:end;gap:8px}
+.pd{display:flex;flex-direction:column;align-items:center;min-width:0}
+.pd .entry{aspect-ratio:4/5;border-radius:14px;box-shadow:0 4px 12px #0005}.pd .en2{padding:16px 6px 5px}.pd .en2 small{font-size:11px}.pd .ttl,.pd .vc{display:none}
+.pd .pcrown{font-size:28px;line-height:1;margin-bottom:2px;animation:bob 2.2s ease-in-out infinite}.pd.p2 .pcrown,.pd.p3 .pcrown{font-size:22px}
+.pd.p1 .entry{box-shadow:0 0 0 3px #f6d26a,0 0 22px #f6d26a99}
+.ped{width:100%;margin-top:8px;border-radius:10px 10px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;color:#fff;text-shadow:0 1px 2px #0005}
+.ped small{font-weight:600;font-size:11px;opacity:.95}
+.p1 .ped{height:74px;font-size:26px;background:linear-gradient(#f6d26a,#c99419)}.p2 .ped{height:52px;font-size:20px;background:linear-gradient(#dfe3e8,#9aa1a9)}.p3 .ped{height:38px;font-size:18px;background:linear-gradient(#e0a878,#a8673a)}
+.pd .empty2{width:100%;aspect-ratio:4/5;border-radius:14px;border:2px dashed #ffffff60;display:grid;place-items:center;font-size:12px;color:#ffffffc0;text-align:center;padding:6px}
+.hofb{margin-top:0;border-radius:0 0 22px 22px}
+
 .avw{position:relative;flex:none;border-radius:50%;cursor:pointer}.avw.ring{padding:5px}.avw .avatar{border-width:2px}
 .acs{position:absolute;z-index:2;font-size:30px;line-height:1;pointer-events:none;filter:drop-shadow(0 2px 2px #0005)}.acs.top{left:50%;top:-16px;transform:translateX(-50%) rotate(-8deg)}.acs.corner{right:-8px;top:-6px;transform:rotate(12deg)}
 .ttl{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:top;margin-top:6px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:800;color:#fff;background:linear-gradient(90deg,#c0607d,#8a4fa0);box-shadow:0 1px 3px #0003;white-space:nowrap}
@@ -292,7 +317,7 @@ function turtleSVG(name){
     ${sc.map(([x, y]) => `<ellipse cx="${x}" cy="${Y(y)}" rx="8.5" ry="${(6.6 * d).toFixed(1)}" fill="none" stroke="${a.l}" stroke-width="1.8"/>`).join('')}${sc.map(pat).join('')}
     <path d="M16 58 L104 58" stroke="${a.l}" stroke-width="3"/><path d="M28 ${Y(34)} Q42 ${Y(18)} 60 ${Y(16)}" stroke="#fff" stroke-width="3" opacity=".3" fill="none" stroke-linecap="round"/></svg>`;
 }
-const CROWN = c => `<svg class="crown" viewBox="0 0 60 30"><path d="M4 26 L8 6 L20 18 L30 2 L40 18 L52 6 L56 26 Z" fill="${c ? '#f3c84a' : '#e9eefc'}" stroke="${c ? '#9a6a0a' : '#7d6bd1'}" stroke-width="2"/><circle cx="30" cy="16" r="3.5" fill="${c ? '#d33b2a' : '#4fb3ff'}"/><circle cx="16" cy="20" r="2.5" fill="${c ? '#2f78b7' : '#ff7ac8'}"/><circle cx="44" cy="20" r="2.5" fill="${c ? '#2f78b7' : '#7ae08a'}"/></svg>`;
+const CROWN = c => `<svg class="pcrown" viewBox="0 0 60 30"><path d="M4 26 L8 6 L20 18 L30 2 L40 18 L52 6 L56 26 Z" fill="${c ? '#f3c84a' : '#e9eefc'}" stroke="${c ? '#9a6a0a' : '#7d6bd1'}" stroke-width="2"/><circle cx="30" cy="16" r="3.5" fill="${c ? '#d33b2a' : '#4fb3ff'}"/><circle cx="16" cy="20" r="2.5" fill="${c ? '#2f78b7' : '#ff7ac8'}"/><circle cx="44" cy="20" r="2.5" fill="${c ? '#2f78b7' : '#7ae08a'}"/></svg>`;
 const speciesSelect = cur => `<select id="t-sp-sel"><option value="">從清單選擇品種（可滑動）…</option>${Object.entries(SPECIES).map(([g, l]) => `<optgroup label="${g}">${l.map(s => `<option ${s === cur ? 'selected' : ''}>${s}</option>`).join('')}</optgroup>`).join('')}</select>`;
 
 /* ---------- 等級與經驗 ---------- */
@@ -551,6 +576,9 @@ const twMonday = (addWeeks = 0) => { const d = twNow(); d.setUTCDate(d.getUTCDat
 const dayNo = s => Math.round(Date.parse(s + 'T00:00:00Z') / 864e5);
 const themeFor = (kind, date) => { const n = dayNo(date); return kind === 'd' ? DAILY_THEMES[((n % 7) + 7) % 7] : WEEKLY_THEMES[((Math.floor(n / 7) % 12) + 12) % 12]; };
 const MEDAL = ['', '🥇', '🥈', '🥉'];
+const THEME_ICON = { 今日最可愛:'🥰',今日最慵懶:'😪',今日最會吃:'🥬',今日最好笑:'🤣',今日最上鏡:'📸',今日最無辜眼神:'🥺',今日最佳背影:'🐢',
+  最可愛:'💕',最放鬆:'😌',最奇怪睡姿:'💤',最佳曬太陽:'☀️',最佳泡澡照:'🛁',最萌寶寶龜:'🍼',最霸氣:'😎',最有個性:'🎸',最佳吃播:'🍓',最佳探險家:'🧭',最佳造景:'🌿',最上鏡:'📸' };
+const ticon = t => THEME_ICON[t] || '🐢';
 /* 節日特別賽：開始日期 → [名稱, 主題, 天數, 圖示] */
 const HOLIDAYS = { '2026-12-21':['聖誕節','最有聖誕氣氛',7,'🎄'], '2027-02-04':['春節','最有年味',7,'🧧'], '2027-04-01':['兒童節','最童心未泯',5,'🎈'], '2027-09-13':['中秋節','最佳賞月龜',5,'🥮'], '2027-10-28':['萬聖節','最佳變裝',5,'🎃'] };
 const KIND_RANK = { h:3, w:2, d:1 };
@@ -644,6 +672,8 @@ function contestOf(kind, off = 0){
   return { id:`${kind}-${date}`, kind, date, theme, end, label:kind === 'd' ? '今日快閃賽' : '本週主題賽' };
 }
 function leftText(end){ const m = Math.max(0, Math.floor((end - Date.now()) / 6e4)), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return d ? `${d} 天 ${h} 小時` : h ? `${h} 小時 ${m % 60} 分` : `${m % 60} 分鐘`; }
+function cdHTML(end){ const m = Math.max(0, Math.floor((end - Date.now()) / 6e4)); return [[Math.floor(m / 1440), '天'], [Math.floor(m % 1440 / 60), '時'], [m % 60, '分']].filter((x, i) => i || x[0]).map(([v, l]) => `<span><b>${String(v).padStart(2, '0')}</b><small>${l}</small></span>`).join(''); }
+setInterval(() => document.querySelectorAll('.cd[data-end]').forEach(el => { el.innerHTML = cdHTML(+el.dataset.end); }), 20000);
 function seeded(str){ let h = 1779033703; for (const ch of str) h = Math.imul(h ^ ch.codePointAt(0), 3432918353); return () => { h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
 const shuffle = (a, r) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -720,6 +750,24 @@ function entryCard(e, c, st, ended){
     ${ended ? `<span class="vc">${st.res?.[e.id] ?? 0} 票</span>` : own ? '<span class="vc own">你的作品</span>' : voted ? '<span class="vc on">已投 ♥</span>' : ''}
     <span class="en2">${trophyTag(e.trophy) || ttlTag(e.title)}<b>${esc(e.tortoise_name)}</b><small>${esc(e.species || '')}${e.lv ? `・Lv.${e.lv}` : ''}</small></span></button>`;
 }
+function ranked(c){ const st = ccache[c.id], v = e => st.res?.[e.id] ?? 0;
+  return [...st.entries].sort((a, b) => v(b) - v(a)).map(e => ({ e, v:v(e), rank:1 + st.entries.filter(x => v(x) > v(e)).length })); }
+function hallBlock(c){
+  const st = ccache[c.id];
+  const head = `<div class="hofh"><small>${c.kind === 'd' ? '昨日快閃賽・' + c.date.slice(5).replace('-', '/') : '上週主題賽・' + c.date.replaceAll('-', '/') + ' 起'}</small><h2>${ticon(c.theme)} ${c.theme}</h2>`;
+  if (!st || (!st.loaded && !st.err)) { if (!st?.loading) loadContest(c, true); return head + '<p style="padding:20px 0;opacity:.8">載入中…</p></div>'; }
+  if (st.err) return head + `<p style="padding:16px 0">無法載入：${esc(st.err)}</p></div>`;
+  const all = ranked(c), top = all.filter(x => x.v > 0 && x.rank <= 3).slice(0, 3), rest = all.filter(x => !top.includes(x));
+  const slot = (x, i) => `<div class="pd p${i + 1}">${x ? `<span class="pcrown">${i ? MEDAL[x.rank] : '👑'}</span>${entryCard(x.e, c, st, true)}` : `<span class="pcrown" style="opacity:.4">${MEDAL[i + 1]}</span><div class="empty2">虛位以待</div>`}<div class="ped">${i + 1}<small>${x ? x.v + ' 票' : '—'}</small></div></div>`;
+  return head + `<div class="podium">${[1, 0, 2].map(i => slot(top[i], i)).join('')}</div></div>
+    <section class="panel hofb">${!all.length ? '<p class="empty">這場沒有人參賽</p>' : rest.length ? `<div class="ph"><h2 style="font-size:16px">其他參賽作品</h2><small style="color:var(--mut)">${all.length} 件作品</small></div><div class="egrid">${rest.map(x => entryCard(x.e, c, st, true)).join('')}</div>` : `<p class="hint" style="margin:0">共 ${all.length} 件作品，得票的前三名站上頒獎台 🎉</p>`}</section>`;
+}
+function champBanner(){
+  const c = contestOf('d', -1), st = ccache[c.id];
+  if (!st) { loadContest(c, true); return ''; } if (!st.loaded) return '';
+  const w = ranked(c)[0]; if (!w || !w.v) return '';
+  return `<button class="champ" data-a="c-tab" data-id="h"><img src="${esc(w.e.thumb || w.e.url)}" alt="" onerror="this.src='${esc(w.e.url)}'"><div><small>👑 昨日「${c.theme}」冠軍</small><b>${esc(w.e.tortoise_name)}</b></div><em>🏆</em></button>`;
+}
 function viewContestBlock(c, ended){
   const st = ccache[c.id];
   if (!st || (!st.loaded && !st.err)) { if (!st?.loading) loadContest(c, ended); return '<p class="empty">載入中…</p>'; }
@@ -736,16 +784,20 @@ function viewArena(){
     <div class="seg" style="margin-top:8px">${[['d','今日快閃賽'],['w','本週主題賽'],['h','名人堂']].map(([k, l]) => `<button class="${cv === k ? 'on' : ''}" data-a="c-tab" data-id="${k}">${l}</button>`).join('')}</div>`;
   if (cv === 'h') {
     const ds = [contestOf('d', -1), contestOf('w', -1)];
-    return head + ds.map(c => `<section class="panel"><div class="ph"><h2>${c.kind === 'd' ? '昨日' : '上週'}「${c.theme}」</h2><small style="color:var(--mut)">${c.date.replaceAll('-', '/')}</small></div>${viewContestBlock(c, true)}</section>`).join('');
+    return head + ds.map(hallBlock).join('') + '<p class="hint">前三名（至少 1 票）可以得到獎盃和寶石，獎勵會在你打開名人堂時自動發放。</p>';
   }
   const c = contestOf(cv), st = ccache[c.id], me = API().me(), mine = st?.entries?.find(e => e.user_id === me), left = VOTES_PER - (st?.mine?.length || 0);
   const canPlay = demo || user;
-  return head + `<section class="stage">
+  const dur = (c.kind === 'd' ? 1 : 7) * 864e5, pct = Math.min(100, Math.max(0, 100 - (c.end - Date.now()) / dur * 100)), vl = Math.max(0, Math.min(VOTES_PER, left));
+  return head + `<section class="stage${c.kind === 'd' ? ' sd' : ''}">
       <small>${c.label}・${c.kind === 'd' ? c.date.replaceAll('-', '/') : c.date.replaceAll('-', '/') + ' 起一週'}</small>
+      <div class="ico">${ticon(c.theme)}</div>
       <h1>${c.theme}</h1>
-      <p>還剩 ${leftText(c.end)}・${st?.entries ? st.entries.length + ' 件作品・' : ''}你還有 ${Math.max(0, left)} 票</p>
+      <div class="cd" data-end="${c.end}">${cdHTML(c.end)}</div>
+      <div class="tbar"><i style="width:${pct.toFixed(1)}%"></i></div>
+      <div class="chips"><span>📷 ${st?.entries ? st.entries.length : '…'} 件作品</span><span class="hearts" title="剩餘票數">${'♥'.repeat(vl)}${'♡'.repeat(VOTES_PER - vl)}</span></div>
       ${!canPlay ? '<button class="btn light" data-a="c-login">登入後參賽和投票</button>' : mine ? `<button class="btn light" data-a="c-view" data-id="${mine.id}" data-c="${c.id}">查看我的參賽作品</button>` : `<button class="btn light" data-a="c-enter">參加比賽</button>`}
-    </section>
+    </section>${cv === 'd' ? champBanner() : ''}
     <section class="panel"><div class="ph"><h2>參賽作品</h2><small style="color:var(--mut)">每場最多投 ${VOTES_PER} 票</small></div><p class="hint" style="margin:-4px 0 10px">👆 點擊照片可以看更清晰的大圖</p>${viewContestBlock(c, false)}
     <p class="hint">票數在比賽結束後才公布，作品順序每個人看到的都不同，避免跟風。結果會放在「名人堂」。</p></section>`;
 }
